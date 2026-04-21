@@ -1,0 +1,6 @@
+@TfgHosteleria.api_HostAddress = http://localhost:5217
+
+GET {{TfgHosteleria.api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

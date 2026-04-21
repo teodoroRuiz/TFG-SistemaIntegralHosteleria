@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TfgHosteleria.api", "TfgHosteleria.api\TfgHosteleria.api.csproj", "{53E3372B-5131-93E6-1451-4061BD6ABC43}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{53E3372B-5131-93E6-1451-4061BD6ABC43}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{53E3372B-5131-93E6-1451-4061BD6ABC43}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{53E3372B-5131-93E6-1451-4061BD6ABC43}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{53E3372B-5131-93E6-1451-4061BD6ABC43}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {6308746F-CD69-4704-91D2-19A7A78C72C9}
+	EndGlobalSection
+EndGlobal
