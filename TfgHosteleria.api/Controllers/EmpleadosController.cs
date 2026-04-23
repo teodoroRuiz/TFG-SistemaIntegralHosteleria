@@ -129,5 +129,7 @@ namespace TfgHosteleria.Api.Controllers
 
             return Ok(new { mensaje = "Empleado eliminado correctamente." });
         }
+
+        
     }
 }

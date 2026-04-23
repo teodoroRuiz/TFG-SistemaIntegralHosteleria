@@ -16,19 +16,78 @@ function Modal({ titulo, onClose, children, wide }) {
 }
 
 const ESTADOS = ['pendiente', 'pagada', 'vencida']
-
-const estadoBadge = (estado) => {
-  const map = {
-    pendiente: 'bg-amber-50 text-amber-700',
-    pagada:    'bg-green-50 text-green-700',
-    vencida:   'bg-red-50 text-red-700',
-  }
-  return map[estado] || 'bg-gray-100 text-gray-600'
-}
+const estadoBadge = (estado) => ({
+  pendiente: 'bg-amber-50 text-amber-700',
+  pagada:    'bg-green-50 text-green-700',
+  vencida:   'bg-red-50 text-red-700',
+}[estado] || 'bg-gray-100 text-gray-600')
 
 const facturaVacia = {
   numero: '', proveedorId: '', fecha: '', fechaVencimiento: '',
   baseImponible: '', porcentajeIva: 21, concepto: '', estado: 'pendiente'
+}
+
+// Genera y descarga un PDF de las facturas seleccionadas usando solo el navegador
+function generarPdfFacturas(facturas) {
+  const fmt = (n) => Number(n || 0).toLocaleString('es-ES', { minimumFractionDigits: 2 })
+  const fmtFecha = (f) => f ? new Date(f).toLocaleDateString('es-ES') : '—'
+
+  const filas = facturas.map(f => `
+    <tr>
+      <td>${f.numero ?? f.Numero ?? ''}</td>
+      <td>${f.nombreProveedor ?? f.NombreProveedor ?? '—'}</td>
+      <td>${fmtFecha(f.fecha ?? f.Fecha)}</td>
+      <td>${fmtFecha(f.fechaVencimiento ?? f.FechaVencimiento)}</td>
+      <td style="text-align:right">${fmt(f.baseImponible ?? f.BaseImponible)} €</td>
+      <td style="text-align:right">${f.porcentajeIva ?? f.PorcentajeIva ?? 0}%</td>
+      <td style="text-align:right"><strong>${fmt(f.total ?? f.Total)} €</strong></td>
+      <td style="text-align:center">
+        <span style="padding:2px 8px;border-radius:999px;font-size:11px;background:${
+          (f.estado ?? f.Estado) === 'pagada' ? '#f0fdf4' : (f.estado ?? f.Estado) === 'vencida' ? '#fef2f2' : '#fffbeb'
+        };color:${
+          (f.estado ?? f.Estado) === 'pagada' ? '#15803d' : (f.estado ?? f.Estado) === 'vencida' ? '#dc2626' : '#b45309'
+        }">${f.estado ?? f.Estado ?? ''}</span>
+      </td>
+    </tr>`).join('')
+
+  const totalImporte = facturas.reduce((s, f) => s + Number(f.total ?? f.Total ?? 0), 0)
+
+  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+  <title>Facturas GesHostelería</title>
+  <style>
+    body { font-family: Arial, sans-serif; font-size: 12px; color: #1C1917; margin: 0; padding: 24px; }
+    h1 { color: #C2714F; font-size: 20px; margin-bottom: 4px; }
+    p.sub { color: #78716C; font-size: 11px; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #FAFAF7; text-align: left; padding: 8px 10px; font-size: 11px; color: #78716C; border-bottom: 1px solid #E7E5E4; }
+    td { padding: 7px 10px; border-bottom: 1px solid #F5F5F4; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .total-row { background: #FAFAF7; font-weight: bold; }
+    .footer { margin-top: 24px; font-size: 10px; color: #A8A29E; text-align: center; }
+  </style></head><body>
+  <h1>📋 GesHostelería — Informe de Facturas</h1>
+  <p class="sub">Generado el ${new Date().toLocaleDateString('es-ES', { day:'2-digit', month:'long', year:'numeric' })} · ${facturas.length} factura${facturas.length !== 1 ? 's' : ''}</p>
+  <table>
+    <thead><tr>
+      <th>Número</th><th>Proveedor</th><th>Fecha</th><th>Vencimiento</th>
+      <th style="text-align:right">Base</th><th style="text-align:right">IVA</th>
+      <th style="text-align:right">Total</th><th style="text-align:center">Estado</th>
+    </tr></thead>
+    <tbody>${filas}</tbody>
+    <tfoot><tr class="total-row">
+      <td colspan="6" style="text-align:right;padding:10px">Total (${facturas.length} facturas)</td>
+      <td style="text-align:right;padding:10px">${fmt(totalImporte)} €</td>
+      <td></td>
+    </tr></tfoot>
+  </table>
+  <p class="footer">GesHostelería · Sistema Integral de Gestión para Negocios de Hostelería</p>
+  </body></html>`
+
+  const win = window.open('', '_blank')
+  win.document.write(html)
+  win.document.close()
+  win.focus()
+  setTimeout(() => { win.print() }, 400)
 }
 
 export default function Facturas() {
@@ -40,6 +99,8 @@ export default function Facturas() {
 
   const [modalForm, setModalForm] = useState(false)
   const [modalDetalle, setModalDetalle] = useState(false)
+  const [modalPdf, setModalPdf] = useState(false)
+
   const [seleccionada, setSeleccionada] = useState(null)
   const [detalle, setDetalle] = useState(null)
 
@@ -47,22 +108,20 @@ export default function Facturas() {
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
 
+  // Estado para el selector PDF
+  const [pdfFiltro, setPdfFiltro] = useState('todas') // 'todas' | 'pendiente' | 'pagada' | 'vencida' | 'personalizada'
+  const [pdfSeleccion, setPdfSeleccion] = useState([]) // IDs seleccionados manualmente
+
   useEffect(() => { cargar() }, [])
 
   const cargar = async () => {
     setLoading(true)
     try {
-      const [f, p] = await Promise.all([
-        facturasService.getAll(),
-        proveedoresService.getAll(),
-      ])
+      const [f, p] = await Promise.all([facturasService.getAll(), proveedoresService.getAll()])
       setFacturas(f)
       setProveedores(p)
-    } catch {
-      setError('Error al cargar facturas.')
-    } finally {
-      setLoading(false)
-    }
+    } catch { setError('Error al cargar facturas.') }
+    finally { setLoading(false) }
   }
 
   const abrirCrear = () => {
@@ -95,19 +154,19 @@ export default function Facturas() {
     setDetalle(null)
     setModalDetalle(true)
     try {
-      const id = f.id ?? f.Id
-      const data = await facturasService.getById(id)
+      const data = await facturasService.getById(f.id ?? f.Id)
       setDetalle(data)
-    } catch {
-      setDetalle({ error: 'No se pudo cargar el detalle.' })
-    }
+    } catch { setDetalle({ error: 'No se pudo cargar el detalle.' }) }
+  }
+
+  const abrirPdf = () => {
+    setPdfFiltro('todas')
+    setPdfSeleccion([])
+    setModalPdf(true)
   }
 
   const guardar = async () => {
-    if (!form.numero || !form.fecha || !form.baseImponible) {
-      setError('Número, fecha e importe son obligatorios.')
-      return
-    }
+    if (!form.numero || !form.fecha || !form.baseImponible) { setError('Número, fecha e importe son obligatorios.'); return }
     setGuardando(true)
     setError('')
     try {
@@ -127,22 +186,16 @@ export default function Facturas() {
         await facturasService.create({ ...payload, lineas: [] })
       }
       await cargar()
+      setModalPdf(false)
       setModalForm(false)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setGuardando(false)
-    }
+    } catch (err) { setError(err.message) }
+    finally { setGuardando(false) }
   }
 
   const eliminar = async (f) => {
     if (!confirm(`¿Eliminar factura "${f.numero ?? f.Numero}"?`)) return
-    try {
-      await facturasService.delete(f.id ?? f.Id)
-      await cargar()
-    } catch (err) {
-      alert(err.message)
-    }
+    try { await facturasService.delete(f.id ?? f.Id); await cargar() }
+    catch (err) { alert(err.message) }
   }
 
   const exportarCsv = () => {
@@ -158,6 +211,24 @@ export default function Facturas() {
       })
   }
 
+  const descargarPdf = () => {
+    let seleccionadas
+    if (pdfFiltro === 'personalizada') {
+      seleccionadas = facturas.filter(f => pdfSeleccion.includes(f.id ?? f.Id))
+    } else if (pdfFiltro === 'todas') {
+      seleccionadas = facturas
+    } else {
+      seleccionadas = facturas.filter(f => (f.estado ?? f.Estado) === pdfFiltro)
+    }
+    if (seleccionadas.length === 0) { alert('No hay facturas que coincidan con el filtro seleccionado.'); return }
+    generarPdfFacturas(seleccionadas)
+    setModalPdf(false)
+  }
+
+  const togglePdfSeleccion = (id) => {
+    setPdfSeleccion(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+  }
+
   const iva = (base, pct) => Math.round(parseFloat(base || 0) * parseFloat(pct || 0) / 100 * 100) / 100
   const total = (base, pct) => Math.round((parseFloat(base || 0) + iva(base, pct)) * 100) / 100
 
@@ -165,9 +236,7 @@ export default function Facturas() {
     const numero = (f.numero ?? f.Numero ?? '').toLowerCase()
     const proveedor = (f.nombreProveedor ?? f.NombreProveedor ?? '').toLowerCase()
     const concepto = (f.concepto ?? f.Concepto ?? '').toLowerCase()
-    const coincideBusqueda = numero.includes(busqueda.toLowerCase()) ||
-      proveedor.includes(busqueda.toLowerCase()) ||
-      concepto.includes(busqueda.toLowerCase())
+    const coincideBusqueda = numero.includes(busqueda.toLowerCase()) || proveedor.includes(busqueda.toLowerCase()) || concepto.includes(busqueda.toLowerCase())
     const estado = f.estado ?? f.Estado ?? ''
     const coincideEstado = filtroEstado === 'todos' || estado === filtroEstado
     return coincideBusqueda && coincideEstado
@@ -177,22 +246,29 @@ export default function Facturas() {
     .filter(f => (f.estado ?? f.Estado) === 'pendiente')
     .reduce((acc, f) => acc + (f.total ?? f.Total ?? 0), 0)
 
+  // Conteo para el modal PDF
+  const contarPdfFiltro = (f) => {
+    if (f === 'todas') return facturas.length
+    if (f === 'personalizada') return pdfSeleccion.length
+    return facturas.filter(x => (x.estado ?? x.Estado) === f).length
+  }
+
   return (
     <div className="space-y-5 max-w-6xl">
 
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold text-[#1C1917]">Facturas y gastos</h2>
         <div className="flex gap-2">
-          <button
-            onClick={exportarCsv}
-            className="text-sm px-4 py-2 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors"
-          >
-            Exportar CSV
+          <button onClick={abrirPdf}
+            className="text-sm px-4 py-2 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors">
+            📄 Descargar PDF
           </button>
-          <button
-            onClick={abrirCrear}
-            className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors"
-          >
+          <button onClick={exportarCsv}
+            className="text-sm px-4 py-2 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors">
+            📊 Exportar CSV
+          </button>
+          <button onClick={abrirCrear}
+            className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
             + Nueva factura
           </button>
         </div>
@@ -220,18 +296,11 @@ export default function Facturas() {
 
       {/* Filtros */}
       <div className="flex gap-3 flex-wrap">
-        <input
-          type="text"
-          placeholder="Buscar factura, proveedor, concepto..."
-          value={busqueda}
-          onChange={e => setBusqueda(e.target.value)}
-          className="flex-1 min-w-48 px-4 py-2 rounded-xl border border-[#E7E5E4] bg-white text-sm focus:outline-none focus:border-[#C2714F]"
-        />
-        <select
-          value={filtroEstado}
-          onChange={e => setFiltroEstado(e.target.value)}
-          className="px-4 py-2 rounded-xl border border-[#E7E5E4] bg-white text-sm text-[#57534E] focus:outline-none focus:border-[#C2714F]"
-        >
+        <input type="text" placeholder="Buscar factura, proveedor, concepto..."
+          value={busqueda} onChange={e => setBusqueda(e.target.value)}
+          className="flex-1 min-w-48 px-4 py-2 rounded-xl border border-[#E7E5E4] bg-white text-sm focus:outline-none focus:border-[#C2714F]" />
+        <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
+          className="px-4 py-2 rounded-xl border border-[#E7E5E4] bg-white text-sm text-[#57534E] focus:outline-none focus:border-[#C2714F]">
           <option value="todos">Todos los estados</option>
           <option value="pendiente">Pendiente</option>
           <option value="pagada">Pagada</option>
@@ -260,9 +329,7 @@ export default function Facturas() {
             </thead>
             <tbody>
               {filtradas.length === 0 ? (
-                <tr>
-                  <td colSpan={9} className="text-center py-10 text-[#A8A29E]">No se encontraron facturas.</td>
-                </tr>
+                <tr><td colSpan={9} className="text-center py-10 text-[#A8A29E]">No se encontraron facturas.</td></tr>
               ) : (
                 filtradas.map(f => {
                   const estado = f.estado ?? f.Estado ?? ''
@@ -272,25 +339,13 @@ export default function Facturas() {
                     <tr key={f.id ?? f.Id} className="border-b border-[#F5F5F4] hover:bg-[#FAFAF7] transition-colors">
                       <td className="px-5 py-3 font-medium text-[#1C1917]">{f.numero ?? f.Numero}</td>
                       <td className="px-5 py-3 text-[#57534E]">{f.nombreProveedor ?? f.NombreProveedor ?? '—'}</td>
-                      <td className="px-5 py-3 text-[#57534E]">
-                        {fecha ? new Date(fecha).toLocaleDateString('es-ES') : '—'}
-                      </td>
-                      <td className="px-5 py-3 text-[#57534E]">
-                        {fechaVenc ? new Date(fechaVenc).toLocaleDateString('es-ES') : '—'}
-                      </td>
-                      <td className="px-5 py-3 text-right text-[#57534E]">
-                        {(f.baseImponible ?? f.BaseImponible ?? 0).toLocaleString('es-ES', { minimumFractionDigits: 2 })} €
-                      </td>
-                      <td className="px-5 py-3 text-right text-[#57534E]">
-                        {f.porcentajeIva ?? f.PorcentajeIva ?? 0}%
-                      </td>
-                      <td className="px-5 py-3 text-right font-medium text-[#1C1917]">
-                        {(f.total ?? f.Total ?? 0).toLocaleString('es-ES', { minimumFractionDigits: 2 })} €
-                      </td>
+                      <td className="px-5 py-3 text-[#57534E]">{fecha ? new Date(fecha).toLocaleDateString('es-ES') : '—'}</td>
+                      <td className="px-5 py-3 text-[#57534E]">{fechaVenc ? new Date(fechaVenc).toLocaleDateString('es-ES') : '—'}</td>
+                      <td className="px-5 py-3 text-right text-[#57534E]">{(f.baseImponible ?? f.BaseImponible ?? 0).toLocaleString('es-ES', { minimumFractionDigits: 2 })} €</td>
+                      <td className="px-5 py-3 text-right text-[#57534E]">{f.porcentajeIva ?? f.PorcentajeIva ?? 0}%</td>
+                      <td className="px-5 py-3 text-right font-medium text-[#1C1917]">{(f.total ?? f.Total ?? 0).toLocaleString('es-ES', { minimumFractionDigits: 2 })} €</td>
                       <td className="px-5 py-3 text-center">
-                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${estadoBadge(estado)}`}>
-                          {estado}
-                        </span>
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${estadoBadge(estado)}`}>{estado}</span>
                       </td>
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-2 justify-end">
@@ -308,6 +363,84 @@ export default function Facturas() {
         </div>
       )}
 
+      {/* ── MODAL PDF ── */}
+      {modalPdf && (
+        <Modal titulo="Descargar PDF de facturas" onClose={() => setModalPdf(false)}>
+          <div className="space-y-4">
+            <p className="text-sm text-[#57534E]">Selecciona qué facturas incluir en el informe PDF:</p>
+
+            {/* Opciones rápidas */}
+            <div className="space-y-2">
+              {[
+                { valor: 'todas', label: 'Todas las facturas', emoji: '📋' },
+                { valor: 'pendiente', label: 'Solo pendientes', emoji: '🟡' },
+                { valor: 'pagada', label: 'Solo pagadas', emoji: '🟢' },
+                { valor: 'vencida', label: 'Solo vencidas', emoji: '🔴' },
+                { valor: 'personalizada', label: 'Selección manual', emoji: '✏️' },
+              ].map(op => (
+                <label key={op.valor}
+                  className={`flex items-center justify-between px-4 py-3 rounded-xl border cursor-pointer transition-colors
+                    ${pdfFiltro === op.valor ? 'border-[#C2714F] bg-[#FDF0EB]' : 'border-[#E7E5E4] hover:bg-[#FAFAF7]'}`}>
+                  <div className="flex items-center gap-3">
+                    <input type="radio" name="pdfFiltro" value={op.valor}
+                      checked={pdfFiltro === op.valor}
+                      onChange={() => setPdfFiltro(op.valor)}
+                      className="accent-[#C2714F]" />
+                    <span className="text-sm text-[#1C1917]">{op.emoji} {op.label}</span>
+                  </div>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium
+                    ${pdfFiltro === op.valor ? 'bg-[#C2714F] text-white' : 'bg-[#F5F5F4] text-[#78716C]'}`}>
+                    {contarPdfFiltro(op.valor)}
+                  </span>
+                </label>
+              ))}
+            </div>
+
+            {/* Selección manual */}
+            {pdfFiltro === 'personalizada' && (
+              <div className="border border-[#E7E5E4] rounded-xl overflow-hidden max-h-56 overflow-y-auto">
+                {facturas.length === 0 ? (
+                  <p className="text-xs text-[#A8A29E] p-4">No hay facturas.</p>
+                ) : (
+                  facturas.map(f => {
+                    const id = f.id ?? f.Id
+                    const estado = f.estado ?? f.Estado ?? ''
+                    const checked = pdfSeleccion.includes(id)
+                    return (
+                      <label key={id}
+                        className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer border-b border-[#F5F5F4] last:border-0 transition-colors
+                          ${checked ? 'bg-[#FDF0EB]' : 'hover:bg-[#FAFAF7]'}`}>
+                        <input type="checkbox" checked={checked} onChange={() => togglePdfSeleccion(id)} className="accent-[#C2714F]" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm text-[#1C1917] truncate">{f.numero ?? f.Numero}</p>
+                          <p className="text-xs text-[#A8A29E]">{f.nombreProveedor ?? f.NombreProveedor ?? '—'}</p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="text-xs font-medium text-[#1C1917]">{(f.total ?? f.Total ?? 0).toLocaleString('es-ES', { minimumFractionDigits: 2 })} €</p>
+                          <span className={`text-xs px-1.5 py-0.5 rounded-full ${estadoBadge(estado)}`}>{estado}</span>
+                        </div>
+                      </label>
+                    )
+                  })
+                )}
+              </div>
+            )}
+
+            {pdfFiltro === 'personalizada' && pdfSeleccion.length > 0 && (
+              <p className="text-xs text-[#C2714F] font-medium">{pdfSeleccion.length} factura{pdfSeleccion.length !== 1 ? 's' : ''} seleccionada{pdfSeleccion.length !== 1 ? 's' : ''}</p>
+            )}
+
+            <div className="flex gap-3 pt-2">
+              <button onClick={() => setModalPdf(false)} className="flex-1 py-2 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
+              <button onClick={descargarPdf}
+                className="flex-1 py-2 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium">
+                📄 Generar PDF ({contarPdfFiltro(pdfFiltro)})
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
       {/* Modal formulario */}
       {modalForm && (
         <Modal titulo={seleccionada ? 'Editar factura' : 'Nueva factura'} onClose={() => setModalForm(false)}>
@@ -315,20 +448,14 @@ export default function Facturas() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs text-[#57534E] mb-1">Número *</label>
-                <input
-                  value={form.numero}
-                  onChange={e => setForm({ ...form, numero: e.target.value })}
+                <input value={form.numero} onChange={e => setForm({ ...form, numero: e.target.value })}
                   placeholder="FAC-2025-001"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E7E5E4] text-sm focus:outline-none focus:border-[#C2714F]"
-                />
+                  className="w-full px-3 py-2 rounded-xl border border-[#E7E5E4] text-sm focus:outline-none focus:border-[#C2714F]" />
               </div>
               <div>
                 <label className="block text-xs text-[#57534E] mb-1">Proveedor</label>
-                <select
-                  value={form.proveedorId}
-                  onChange={e => setForm({ ...form, proveedorId: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E7E5E4] text-sm focus:outline-none focus:border-[#C2714F]"
-                >
+                <select value={form.proveedorId} onChange={e => setForm({ ...form, proveedorId: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E7E5E4] text-sm focus:outline-none focus:border-[#C2714F]">
                   <option value="">Sin proveedor</option>
                   {proveedores.map(p => (
                     <option key={p.id ?? p.Id} value={p.id ?? p.Id}>{p.nombre ?? p.Nombre}</option>
@@ -337,38 +464,23 @@ export default function Facturas() {
               </div>
               <div>
                 <label className="block text-xs text-[#57534E] mb-1">Fecha *</label>
-                <input
-                  type="date"
-                  value={form.fecha}
-                  onChange={e => setForm({ ...form, fecha: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E7E5E4] text-sm focus:outline-none focus:border-[#C2714F]"
-                />
+                <input type="date" value={form.fecha} onChange={e => setForm({ ...form, fecha: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E7E5E4] text-sm focus:outline-none focus:border-[#C2714F]" />
               </div>
               <div>
                 <label className="block text-xs text-[#57534E] mb-1">Fecha vencimiento</label>
-                <input
-                  type="date"
-                  value={form.fechaVencimiento}
-                  onChange={e => setForm({ ...form, fechaVencimiento: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E7E5E4] text-sm focus:outline-none focus:border-[#C2714F]"
-                />
+                <input type="date" value={form.fechaVencimiento} onChange={e => setForm({ ...form, fechaVencimiento: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E7E5E4] text-sm focus:outline-none focus:border-[#C2714F]" />
               </div>
               <div>
                 <label className="block text-xs text-[#57534E] mb-1">Base imponible (€) *</label>
-                <input
-                  type="number"
-                  value={form.baseImponible}
-                  onChange={e => setForm({ ...form, baseImponible: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E7E5E4] text-sm focus:outline-none focus:border-[#C2714F]"
-                />
+                <input type="number" value={form.baseImponible} onChange={e => setForm({ ...form, baseImponible: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E7E5E4] text-sm focus:outline-none focus:border-[#C2714F]" />
               </div>
               <div>
                 <label className="block text-xs text-[#57534E] mb-1">IVA (%)</label>
-                <select
-                  value={form.porcentajeIva}
-                  onChange={e => setForm({ ...form, porcentajeIva: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E7E5E4] text-sm focus:outline-none focus:border-[#C2714F]"
-                >
+                <select value={form.porcentajeIva} onChange={e => setForm({ ...form, porcentajeIva: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E7E5E4] text-sm focus:outline-none focus:border-[#C2714F]">
                   <option value={0}>0%</option>
                   <option value={4}>4%</option>
                   <option value={10}>10%</option>
@@ -377,31 +489,23 @@ export default function Facturas() {
               </div>
               <div className="col-span-2">
                 <label className="block text-xs text-[#57534E] mb-1">Concepto</label>
-                <input
-                  value={form.concepto}
-                  onChange={e => setForm({ ...form, concepto: e.target.value })}
+                <input value={form.concepto} onChange={e => setForm({ ...form, concepto: e.target.value })}
                   placeholder="Compra de productos..."
-                  className="w-full px-3 py-2 rounded-xl border border-[#E7E5E4] text-sm focus:outline-none focus:border-[#C2714F]"
-                />
+                  className="w-full px-3 py-2 rounded-xl border border-[#E7E5E4] text-sm focus:outline-none focus:border-[#C2714F]" />
               </div>
               <div className="col-span-2">
                 <label className="block text-xs text-[#57534E] mb-1">Estado</label>
                 <div className="flex gap-2">
                   {ESTADOS.map(e => (
-                    <button
-                      key={e}
-                      onClick={() => setForm({ ...form, estado: e })}
+                    <button key={e} onClick={() => setForm({ ...form, estado: e })}
                       className={`flex-1 py-2 rounded-xl text-sm border capitalize transition-colors
-                        ${form.estado === e ? 'bg-[#C2714F] text-white border-[#C2714F]' : 'border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4]'}`}
-                    >
+                        ${form.estado === e ? 'bg-[#C2714F] text-white border-[#C2714F]' : 'border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4]'}`}>
                       {e}
                     </button>
                   ))}
                 </div>
               </div>
             </div>
-
-            {/* Preview IVA */}
             {form.baseImponible && (
               <div className="bg-[#FAFAF7] rounded-xl p-3 text-xs text-[#57534E] space-y-1">
                 <div className="flex justify-between"><span>Base imponible</span><span>{parseFloat(form.baseImponible).toFixed(2)} €</span></div>
@@ -409,7 +513,6 @@ export default function Facturas() {
                 <div className="flex justify-between font-medium text-[#1C1917]"><span>Total</span><span>{total(form.baseImponible, form.porcentajeIva).toFixed(2)} €</span></div>
               </div>
             )}
-
             {error && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-xl">{error}</p>}
             <div className="flex gap-3 pt-2">
               <button onClick={() => setModalForm(false)} className="flex-1 py-2 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
@@ -439,13 +542,11 @@ export default function Facturas() {
                 </div>
                 <div><span className="text-[#78716C]">Fecha: </span><span>{new Date(detalle.fecha ?? detalle.Fecha).toLocaleDateString('es-ES')}</span></div>
                 <div><span className="text-[#78716C]">Vencimiento: </span>
-                  <span>{detalle.fechaVencimiento ?? detalle.FechaVencimiento
+                  <span>{(detalle.fechaVencimiento ?? detalle.FechaVencimiento)
                     ? new Date(detalle.fechaVencimiento ?? detalle.FechaVencimiento).toLocaleDateString('es-ES')
                     : '—'}</span>
                 </div>
               </div>
-
-              {/* Líneas */}
               <div>
                 <p className="text-xs font-medium text-[#57534E] mb-2">Líneas de factura</p>
                 <div className="rounded-xl border border-[#E7E5E4] overflow-hidden">
@@ -471,8 +572,6 @@ export default function Facturas() {
                   </table>
                 </div>
               </div>
-
-              {/* Totales */}
               <div className="bg-[#FAFAF7] rounded-xl p-4 space-y-1 text-sm">
                 <div className="flex justify-between text-[#57534E]">
                   <span>Base imponible</span>

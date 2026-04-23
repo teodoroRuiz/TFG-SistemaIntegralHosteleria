@@ -21,23 +21,189 @@ const estadoTareaColor = {
   en_progreso: 'bg-blue-50 text-blue-700',
   completada:  'bg-green-50 text-green-700',
 }
-const estadoTareaLabel = {
-  pendiente:   'Pendiente',
-  en_progreso: 'En progreso',
-  completada:  'Completada',
+const estadoTareaLabel = { pendiente: 'Pendiente', en_progreso: 'En progreso', completada: 'Completada' }
+
+const eventoVacio = { titulo: '', descripcion: '', fechaInicio: '', fechaFin: '', esRecurrente: false, reglaRecurrencia: '' }
+const tareaVacia = { titulo: '', descripcion: '', fechaLimite: '', empleadoId: '' }
+
+// ── Utilidades calendario ──────────────────────────────────────
+function getDiasDelMes(year, month) {
+  const primer = new Date(year, month, 1).getDay() // 0=Dom
+  const diasMes = new Date(year, month + 1, 0).getDate()
+  // Ajustar para que semana empiece en Lunes (0=Lun)
+  const offset = (primer + 6) % 7
+  const celdas = []
+  for (let i = 0; i < offset; i++) celdas.push(null)
+  for (let d = 1; d <= diasMes; d++) celdas.push(d)
+  return celdas
 }
 
-const eventoVacio = {
-  titulo: '', descripcion: '', fechaInicio: '', fechaFin: '',
-  esRecurrente: false, reglaRecurrencia: ''
-}
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
+const DIAS_SEMANA = ['L','M','X','J','V','S','D']
 
-const tareaVacia = {
-  titulo: '', descripcion: '', fechaLimite: '', empleadoId: ''
+// Componente Calendario mensual
+function CalendarioMensual({ eventos, tareas }) {
+  const hoy = new Date()
+  const [year, setYear] = useState(hoy.getFullYear())
+  const [month, setMonth] = useState(hoy.getMonth())
+  const [diaSeleccionado, setDiaSeleccionado] = useState(null)
+
+  const dias = getDiasDelMes(year, month)
+
+  const prevMes = () => { if (month === 0) { setMonth(11); setYear(y => y - 1) } else setMonth(m => m - 1); setDiaSeleccionado(null) }
+  const nextMes = () => { if (month === 11) { setMonth(0); setYear(y => y + 1) } else setMonth(m => m + 1); setDiaSeleccionado(null) }
+
+  // Obtener eventos y tareas que caen en un día concreto
+  const getItemsDia = (dia) => {
+    if (!dia) return []
+    const fecha = new Date(year, month, dia)
+    const evs = eventos.filter(e => {
+      const fi = new Date(e.fechaInicio ?? e.FechaInicio ?? '')
+      return fi.getFullYear() === year && fi.getMonth() === month && fi.getDate() === dia
+    })
+    const ts = tareas.filter(t => {
+      const fl = new Date(t.fechaLimite ?? t.FechaLimite ?? '')
+      return fl.getFullYear() === year && fl.getMonth() === month && fl.getDate() === dia
+    })
+    return { eventos: evs, tareas: ts }
+  }
+
+  const itemsDiaSeleccionado = diaSeleccionado ? getItemsDia(diaSeleccionado) : null
+  const esHoy = (dia) => dia && year === hoy.getFullYear() && month === hoy.getMonth() && dia === hoy.getDate()
+
+  return (
+    <div className="bg-white rounded-2xl border border-[#E7E5E4] overflow-hidden">
+      {/* Cabecera navegación */}
+      <div className="flex items-center justify-between px-5 py-4 border-b border-[#E7E5E4]">
+        <button onClick={prevMes} className="text-[#78716C] hover:text-[#1C1917] text-lg px-2 py-1 rounded-lg hover:bg-[#F5F5F4] transition-colors">‹</button>
+        <h3 className="text-sm font-semibold text-[#1C1917]">{MESES[month]} {year}</h3>
+        <button onClick={nextMes} className="text-[#78716C] hover:text-[#1C1917] text-lg px-2 py-1 rounded-lg hover:bg-[#F5F5F4] transition-colors">›</button>
+      </div>
+
+      {/* Días de semana */}
+      <div className="grid grid-cols-7 border-b border-[#E7E5E4]">
+        {DIAS_SEMANA.map(d => (
+          <div key={d} className="text-center text-xs text-[#A8A29E] py-2 font-medium">{d}</div>
+        ))}
+      </div>
+
+      {/* Celdas */}
+      <div className="grid grid-cols-7">
+        {dias.map((dia, i) => {
+          const items = dia ? getItemsDia(dia) : null
+          const totalItems = items ? items.eventos.length + items.tareas.length : 0
+          const hoyFlag = esHoy(dia)
+          const selFlag = diaSeleccionado === dia
+          return (
+            <div
+              key={i}
+              onClick={() => dia && setDiaSeleccionado(selFlag ? null : dia)}
+              className={`min-h-14 p-1.5 border-b border-r border-[#F5F5F4] relative
+                ${dia ? 'cursor-pointer hover:bg-[#FAFAF7]' : 'bg-[#FAFAF7]/40'}
+                ${selFlag ? 'bg-[#FDF0EB] hover:bg-[#FDF0EB]' : ''}
+                transition-colors`}
+            >
+              {dia && (
+                <>
+                  <span className={`inline-flex w-6 h-6 items-center justify-center rounded-full text-xs font-medium
+                    ${hoyFlag ? 'bg-[#C2714F] text-white' : selFlag ? 'text-[#C2714F] font-semibold' : 'text-[#57534E]'}`}>
+                    {dia}
+                  </span>
+                  {/* Indicadores */}
+                  {totalItems > 0 && (
+                    <div className="flex flex-wrap gap-0.5 mt-0.5">
+                      {items.eventos.slice(0, 2).map((e, j) => (
+                        <span key={j} className="block h-1 rounded-full bg-[#C2714F]"
+                          style={{ width: `${Math.min(100, 100 / Math.max(1, items.eventos.length + items.tareas.length))}%`, minWidth: '6px' }}
+                          title={e.titulo ?? e.Titulo} />
+                      ))}
+                      {items.tareas.slice(0, 2).map((t, j) => {
+                        const est = t.estado ?? t.Estado ?? 'pendiente'
+                        return (
+                          <span key={`t${j}`} className={`block h-1 rounded-full ${est === 'completada' ? 'bg-green-400' : est === 'en_progreso' ? 'bg-blue-400' : 'bg-amber-400'}`}
+                            style={{ width: '6px' }} title={t.titulo ?? t.Titulo} />
+                        )
+                      })}
+                      {totalItems > 4 && (
+                        <span className="text-[9px] text-[#A8A29E] leading-none mt-0.5">+{totalItems - 4}</span>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Panel detalle día seleccionado */}
+      {diaSeleccionado && itemsDiaSeleccionado && (
+        <div className="px-5 py-4 border-t border-[#E7E5E4] bg-[#FAFAF7]">
+          <p className="text-xs font-semibold text-[#57534E] mb-3">
+            {diaSeleccionado} de {MESES[month]} de {year}
+          </p>
+
+          {itemsDiaSeleccionado.eventos.length === 0 && itemsDiaSeleccionado.tareas.length === 0 ? (
+            <p className="text-xs text-[#A8A29E]">Sin eventos ni tareas este día.</p>
+          ) : (
+            <div className="space-y-2">
+              {itemsDiaSeleccionado.eventos.map(e => (
+                <div key={e.id ?? e.Id} className="flex items-start gap-2 bg-white rounded-xl px-3 py-2 border border-[#E7E5E4]">
+                  <span className="text-[#C2714F] text-base mt-0.5">📅</span>
+                  <div>
+                    <p className="text-sm font-medium text-[#1C1917]">{e.titulo ?? e.Titulo}</p>
+                    <p className="text-xs text-[#A8A29E]">
+                      {new Date(e.fechaInicio ?? e.FechaInicio).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
+                      {' — '}
+                      {new Date(e.fechaFin ?? e.FechaFin).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
+                    </p>
+                  </div>
+                </div>
+              ))}
+              {itemsDiaSeleccionado.tareas.map(t => {
+                const estado = t.estado ?? t.Estado ?? 'pendiente'
+                return (
+                  <div key={t.id ?? t.Id} className="flex items-start gap-2 bg-white rounded-xl px-3 py-2 border border-[#E7E5E4]">
+                    <span className="text-base mt-0.5">
+                      {estado === 'completada' ? '✅' : estado === 'en_progreso' ? '🔵' : '🟡'}
+                    </span>
+                    <div>
+                      <p className={`text-sm font-medium ${estado === 'completada' ? 'line-through text-[#A8A29E]' : 'text-[#1C1917]'}`}>
+                        {t.titulo ?? t.Titulo}
+                      </p>
+                      <span className={`text-xs px-2 py-0.5 rounded-full ${estadoTareaColor[estado]}`}>
+                        {estadoTareaLabel[estado]}
+                      </span>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Leyenda */}
+      <div className="flex items-center gap-4 px-5 py-3 border-t border-[#E7E5E4]">
+        <div className="flex items-center gap-1.5 text-xs text-[#78716C]">
+          <span className="w-3 h-1 rounded-full bg-[#C2714F] block" /> Eventos
+        </div>
+        <div className="flex items-center gap-1.5 text-xs text-[#78716C]">
+          <span className="w-3 h-1 rounded-full bg-amber-400 block" /> Pendiente
+        </div>
+        <div className="flex items-center gap-1.5 text-xs text-[#78716C]">
+          <span className="w-3 h-1 rounded-full bg-blue-400 block" /> En progreso
+        </div>
+        <div className="flex items-center gap-1.5 text-xs text-[#78716C]">
+          <span className="w-3 h-1 rounded-full bg-green-400 block" /> Completada
+        </div>
+      </div>
+    </div>
+  )
 }
 
 export default function Agenda() {
-  const [tab, setTab] = useState('eventos')
+  const [tab, setTab] = useState('calendario')
   const [eventos, setEventos] = useState([])
   const [tareas, setTareas] = useState([])
   const [empleados, setEmpleados] = useState([])
@@ -58,29 +224,16 @@ export default function Agenda() {
     setLoading(true)
     try {
       const [e, t, emp] = await Promise.all([
-        eventosService.getAll(),
-        tareasService.getAll(),
-        empleadosService.getAll(),
+        eventosService.getAll(), tareasService.getAll(), empleadosService.getAll(),
       ])
       setEventos(e)
       setTareas(t)
       setEmpleados(emp)
-    } catch {
-      setError('Error al cargar datos.')
-    } finally {
-      setLoading(false)
-    }
+    } catch { setError('Error al cargar datos.') }
+    finally { setLoading(false) }
   }
 
-  // ── Eventos ──────────────────────────────────────────────────
-
-  const abrirCrearEvento = () => {
-    setSeleccionado(null)
-    setFormEvento(eventoVacio)
-    setError('')
-    setModalEvento(true)
-  }
-
+  const abrirCrearEvento = () => { setSeleccionado(null); setFormEvento(eventoVacio); setError(''); setModalEvento(true) }
   const abrirEditarEvento = (e) => {
     setSeleccionado(e)
     const fi = e.fechaInicio ?? e.FechaInicio ?? ''
@@ -93,59 +246,34 @@ export default function Agenda() {
       esRecurrente: e.esRecurrente ?? e.EsRecurrente ?? false,
       reglaRecurrencia: e.reglaRecurrencia ?? e.ReglaRecurrencia ?? '',
     })
-    setError('')
-    setModalEvento(true)
+    setError(''); setModalEvento(true)
   }
 
   const guardarEvento = async () => {
-    if (!formEvento.titulo || !formEvento.fechaInicio || !formEvento.fechaFin) {
-      setError('Título, fecha inicio y fecha fin son obligatorios.')
-      return
-    }
-    setGuardando(true)
-    setError('')
+    if (!formEvento.titulo || !formEvento.fechaInicio || !formEvento.fechaFin) { setError('Título, fecha inicio y fecha fin son obligatorios.'); return }
+    setGuardando(true); setError('')
     try {
       const payload = {
-        titulo: formEvento.titulo,
-        descripcion: formEvento.descripcion,
+        titulo: formEvento.titulo, descripcion: formEvento.descripcion,
         fechaInicio: new Date(formEvento.fechaInicio).toISOString(),
         fechaFin: new Date(formEvento.fechaFin).toISOString(),
         esRecurrente: formEvento.esRecurrente,
         reglaRecurrencia: formEvento.esRecurrente ? formEvento.reglaRecurrencia : null,
       }
-      if (seleccionado) {
-        await eventosService.update(seleccionado.id ?? seleccionado.Id, { ...payload, activo: true })
-      } else {
-        await eventosService.create(payload)
-      }
-      await cargar()
-      setModalEvento(false)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setGuardando(false)
-    }
+      if (seleccionado) await eventosService.update(seleccionado.id ?? seleccionado.Id, { ...payload, activo: true })
+      else await eventosService.create(payload)
+      await cargar(); setModalEvento(false)
+    } catch (err) { setError(err.message) }
+    finally { setGuardando(false) }
   }
 
   const eliminarEvento = async (e) => {
     if (!confirm(`¿Eliminar "${e.titulo ?? e.Titulo}"?`)) return
-    try {
-      await eventosService.delete(e.id ?? e.Id)
-      await cargar()
-    } catch (err) {
-      alert(err.message)
-    }
+    try { await eventosService.delete(e.id ?? e.Id); await cargar() }
+    catch (err) { alert(err.message) }
   }
 
-  // ── Tareas ───────────────────────────────────────────────────
-
-  const abrirCrearTarea = () => {
-    setSeleccionado(null)
-    setFormTarea(tareaVacia)
-    setError('')
-    setModalTarea(true)
-  }
-
+  const abrirCrearTarea = () => { setSeleccionado(null); setFormTarea(tareaVacia); setError(''); setModalTarea(true) }
   const abrirEditarTarea = (t) => {
     setSeleccionado(t)
     const fl = t.fechaLimite ?? t.FechaLimite ?? ''
@@ -156,66 +284,41 @@ export default function Agenda() {
       empleadoId: t.empleadoId ?? t.EmpleadoId ?? '',
       estado: t.estado ?? t.Estado ?? 'pendiente',
     })
-    setError('')
-    setModalTarea(true)
+    setError(''); setModalTarea(true)
   }
 
   const guardarTarea = async () => {
-    if (!formTarea.titulo) {
-      setError('El título es obligatorio.')
-      return
-    }
-    setGuardando(true)
-    setError('')
+    if (!formTarea.titulo) { setError('El título es obligatorio.'); return }
+    setGuardando(true); setError('')
     try {
       const payload = {
-        titulo: formTarea.titulo,
-        descripcion: formTarea.descripcion,
+        titulo: formTarea.titulo, descripcion: formTarea.descripcion,
         fechaLimite: formTarea.fechaLimite ? new Date(formTarea.fechaLimite).toISOString() : null,
         empleadoId: formTarea.empleadoId ? parseInt(formTarea.empleadoId) : null,
       }
-      if (seleccionado) {
-        await tareasService.update(seleccionado.id ?? seleccionado.Id, {
-          ...payload,
-          estado: formTarea.estado ?? 'pendiente',
-          activo: true,
-        })
-      } else {
-        await tareasService.create(payload)
-      }
-      await cargar()
-      setModalTarea(false)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setGuardando(false)
-    }
+      if (seleccionado) await tareasService.update(seleccionado.id ?? seleccionado.Id, { ...payload, estado: formTarea.estado ?? 'pendiente', activo: true })
+      else await tareasService.create(payload)
+      await cargar(); setModalTarea(false)
+    } catch (err) { setError(err.message) }
+    finally { setGuardando(false) }
   }
 
   const cambiarEstadoTarea = async (t, nuevoEstado) => {
     try {
       await tareasService.update(t.id ?? t.Id, {
-        titulo: t.titulo ?? t.Titulo,
-        descripcion: t.descripcion ?? t.Descripcion,
+        titulo: t.titulo ?? t.Titulo, descripcion: t.descripcion ?? t.Descripcion,
         fechaLimite: t.fechaLimite ?? t.FechaLimite ?? null,
         empleadoId: t.empleadoId ?? t.EmpleadoId ?? null,
-        estado: nuevoEstado,
-        activo: true,
+        estado: nuevoEstado, activo: true,
       })
       await cargar()
-    } catch (err) {
-      alert(err.message)
-    }
+    } catch (err) { alert(err.message) }
   }
 
   const eliminarTarea = async (t) => {
     if (!confirm(`¿Eliminar tarea "${t.titulo ?? t.Titulo}"?`)) return
-    try {
-      await tareasService.delete(t.id ?? t.Id)
-      await cargar()
-    } catch (err) {
-      alert(err.message)
-    }
+    try { await tareasService.delete(t.id ?? t.Id); await cargar() }
+    catch (err) { alert(err.message) }
   }
 
   const tareasFiltradas = tareas.filter(t => {
@@ -234,35 +337,45 @@ export default function Agenda() {
 
   return (
     <div className="space-y-5 max-w-6xl">
-
       <h2 className="text-xl font-semibold text-[#1C1917]">Agenda</h2>
 
-      {/* Tabs */}
+      {/* Tabs — ahora incluye Calendario */}
       <div className="flex gap-1 bg-[#F5F5F4] p-1 rounded-xl w-fit">
-        {['eventos', 'tareas'].map(t => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
+        {['calendario', 'eventos', 'tareas'].map(t => (
+          <button key={t} onClick={() => setTab(t)}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize
-              ${tab === t ? 'bg-white text-[#1C1917] shadow-sm' : 'text-[#78716C] hover:text-[#1C1917]'}`}
-          >
-            {t === 'eventos' ? `Eventos (${eventos.length})` : `Tareas (${tareas.length})`}
+              ${tab === t ? 'bg-white text-[#1C1917] shadow-sm' : 'text-[#78716C] hover:text-[#1C1917]'}`}>
+            {t === 'calendario' ? '📅 Calendario' : t === 'eventos' ? `Eventos (${eventos.length})` : `Tareas (${tareas.length})`}
           </button>
         ))}
       </div>
+
+      {/* ── TAB CALENDARIO ── */}
+      {tab === 'calendario' && (
+        <div className="space-y-4">
+          <div className="flex gap-2 justify-end">
+            <button onClick={abrirCrearEvento}
+              className="text-sm px-4 py-2 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors">
+              + Evento
+            </button>
+            <button onClick={abrirCrearTarea}
+              className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+              + Tarea
+            </button>
+          </div>
+          <CalendarioMensual eventos={eventos} tareas={tareas} />
+        </div>
+      )}
 
       {/* ── TAB EVENTOS ── */}
       {tab === 'eventos' && (
         <div className="space-y-4">
           <div className="flex justify-end">
-            <button
-              onClick={abrirCrearEvento}
-              className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors"
-            >
+            <button onClick={abrirCrearEvento}
+              className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
               + Nuevo evento
             </button>
           </div>
-
           {eventos.length === 0 ? (
             <p className="text-sm text-[#A8A29E]">No hay eventos registrados.</p>
           ) : (
@@ -272,25 +385,18 @@ export default function Agenda() {
                 const ff = e.fechaFin ?? e.FechaFin ?? ''
                 const esRecurrente = e.esRecurrente ?? e.EsRecurrente ?? false
                 const regla = e.reglaRecurrencia ?? e.ReglaRecurrencia ?? ''
-
                 return (
                   <div key={e.id ?? e.Id} className="bg-white rounded-2xl border border-[#E7E5E4] p-5 flex items-start justify-between gap-4">
                     <div className="flex gap-4 items-start">
                       <div className="bg-[#FDF0EB] rounded-xl p-3 text-center min-w-14 shrink-0">
-                        <p className="text-lg font-semibold text-[#C2714F]">
-                          {fi ? new Date(fi).getDate() : '—'}
-                        </p>
-                        <p className="text-xs text-[#C2714F] uppercase">
-                          {fi ? new Date(fi).toLocaleString('es-ES', { month: 'short' }) : ''}
-                        </p>
+                        <p className="text-lg font-semibold text-[#C2714F]">{fi ? new Date(fi).getDate() : '—'}</p>
+                        <p className="text-xs text-[#C2714F] uppercase">{fi ? new Date(fi).toLocaleString('es-ES', { month: 'short' }) : ''}</p>
                       </div>
                       <div>
                         <div className="flex items-center gap-2 mb-1">
                           <p className="font-medium text-[#1C1917]">{e.titulo ?? e.Titulo}</p>
                           {esRecurrente && (
-                            <span className="text-xs px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 capitalize">
-                              ↻ {regla}
-                            </span>
+                            <span className="text-xs px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 capitalize">↻ {regla}</span>
                           )}
                         </div>
                         {(e.descripcion ?? e.Descripcion) && (
@@ -321,22 +427,15 @@ export default function Agenda() {
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex gap-2">
               {['todos', 'pendiente', 'en_progreso', 'completada'].map(e => (
-                <button
-                  key={e}
-                  onClick={() => setFiltroEstado(e)}
+                <button key={e} onClick={() => setFiltroEstado(e)}
                   className={`text-xs px-3 py-1.5 rounded-lg border transition-colors capitalize
-                    ${filtroEstado === e
-                      ? 'bg-[#C2714F] text-white border-[#C2714F]'
-                      : 'border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4]'}`}
-                >
+                    ${filtroEstado === e ? 'bg-[#C2714F] text-white border-[#C2714F]' : 'border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4]'}`}>
                   {e === 'todos' ? 'Todas' : e === 'en_progreso' ? 'En progreso' : e}
                 </button>
               ))}
             </div>
-            <button
-              onClick={abrirCrearTarea}
-              className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors"
-            >
+            <button onClick={abrirCrearTarea}
+              className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
               + Nueva tarea
             </button>
           </div>
@@ -350,11 +449,8 @@ export default function Agenda() {
                 const fl = t.fechaLimite ?? t.FechaLimite ?? ''
                 const empleadoNombre = t.nombreEmpleado ?? t.NombreEmpleado ?? null
                 const vencida = estaVencida(t)
-
                 return (
-                  <div key={t.id ?? t.Id} className={`bg-white rounded-2xl border p-5 flex items-start justify-between gap-4
-                    ${vencida ? 'border-red-200' : 'border-[#E7E5E4]'}`}
-                  >
+                  <div key={t.id ?? t.Id} className={`bg-white rounded-2xl border p-5 flex items-start justify-between gap-4 ${vencida ? 'border-red-200' : 'border-[#E7E5E4]'}`}>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
                         <p className={`font-medium ${estado === 'completada' ? 'line-through text-[#A8A29E]' : 'text-[#1C1917]'}`}>
@@ -363,32 +459,20 @@ export default function Agenda() {
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${estadoTareaColor[estado]}`}>
                           {estadoTareaLabel[estado]}
                         </span>
-                        {vencida && (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-red-50 text-red-600 font-medium">
-                            Vencida
-                          </span>
-                        )}
+                        {vencida && <span className="text-xs px-2 py-0.5 rounded-full bg-red-50 text-red-600 font-medium">Vencida</span>}
                       </div>
                       {(t.descripcion ?? t.Descripcion) && (
                         <p className="text-sm text-[#78716C] mb-2">{t.descripcion ?? t.Descripcion}</p>
                       )}
                       <div className="flex gap-4 text-xs text-[#A8A29E]">
-                        {fl && (
-                          <span>📅 {new Date(fl).toLocaleDateString('es-ES')}</span>
-                        )}
-                        {empleadoNombre && (
-                          <span>👤 {empleadoNombre}</span>
-                        )}
+                        {fl && <span>📅 {new Date(fl).toLocaleDateString('es-ES')}</span>}
+                        {empleadoNombre && <span>👤 {empleadoNombre}</span>}
                       </div>
                     </div>
-
                     <div className="flex flex-col gap-2 shrink-0">
-                      {/* Cambio rápido de estado */}
                       {estado !== 'completada' && (
-                        <button
-                          onClick={() => cambiarEstadoTarea(t, estado === 'pendiente' ? 'en_progreso' : 'completada')}
-                          className="text-xs px-3 py-1.5 rounded-lg border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] whitespace-nowrap"
-                        >
+                        <button onClick={() => cambiarEstadoTarea(t, estado === 'pendiente' ? 'en_progreso' : 'completada')}
+                          className="text-xs px-3 py-1.5 rounded-lg border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] whitespace-nowrap">
                           {estado === 'pendiente' ? '→ En progreso' : '→ Completada'}
                         </button>
                       )}

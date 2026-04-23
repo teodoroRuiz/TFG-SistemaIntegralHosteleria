@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\teodo\\Desktop\\TFG_DESARROLLO\\TfgHosteleria.api\\TfgHosteleria.api.csproj": {}
+    "C:\\Users\\teodo\\Desktop\\Repositorio TFG\\TFG-SistemaIntegralHosteleria\\TfgHosteleria.api\\TfgHosteleria.api.csproj": {}
   },
   "projects": {
-    "C:\\Users\\teodo\\Desktop\\TFG_DESARROLLO\\TfgHosteleria.api\\TfgHosteleria.api.csproj": {
+    "C:\\Users\\teodo\\Desktop\\Repositorio TFG\\TFG-SistemaIntegralHosteleria\\TfgHosteleria.api\\TfgHosteleria.api.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\teodo\\Desktop\\TFG_DESARROLLO\\TfgHosteleria.api\\TfgHosteleria.api.csproj",
+        "projectUniqueName": "C:\\Users\\teodo\\Desktop\\Repositorio TFG\\TFG-SistemaIntegralHosteleria\\TfgHosteleria.api\\TfgHosteleria.api.csproj",
         "projectName": "TfgHosteleria.api",
-        "projectPath": "C:\\Users\\teodo\\Desktop\\TFG_DESARROLLO\\TfgHosteleria.api\\TfgHosteleria.api.csproj",
+        "projectPath": "C:\\Users\\teodo\\Desktop\\Repositorio TFG\\TFG-SistemaIntegralHosteleria\\TfgHosteleria.api\\TfgHosteleria.api.csproj",
         "packagesPath": "C:\\Users\\teodo\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\teodo\\Desktop\\TFG_DESARROLLO\\TfgHosteleria.api\\obj\\",
+        "outputPath": "C:\\Users\\teodo\\Desktop\\Repositorio TFG\\TFG-SistemaIntegralHosteleria\\TfgHosteleria.api\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\teodo\\AppData\\Roaming\\NuGet\\NuGet.Config"

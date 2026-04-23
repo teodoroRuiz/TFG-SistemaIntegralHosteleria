@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TfgHosteleria.api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fb1b595cd636b8dc443e9b1339b9fea277eeb932")]
 [assembly: System.Reflection.AssemblyProductAttribute("TfgHosteleria.api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TfgHosteleria.api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
