@@ -62,7 +62,11 @@ function AvatarEmpleado({ nombre, apellidos, fotoUrl, size = 'md' }) {
   )
 }
 
-export default function Personal() {
+export default function Personal({ user }) {
+  const esPropietario = user?.role === 'Propietario'
+  const esEncargado = user?.role === 'Encargado'
+  const esEmpleado = user?.role === 'Empleado'
+  const puedeGestionar = esPropietario || esEncargado
   const [tab, setTab] = useState('empleados')
   const [empleados, setEmpleados] = useState([])
   const [turnos, setTurnos] = useState([])
@@ -269,24 +273,28 @@ export default function Personal() {
     <div className="space-y-5 max-w-6xl">
       <h2 className="text-xl font-semibold text-[#1C1917]">Personal</h2>
 
-      <div className="flex gap-1 bg-[#F5F5F4] p-1 rounded-xl w-fit">
-        {['empleados', 'turnos'].map(t => (
-          <button key={t} onClick={() => setTab(t)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize
-              ${tab === t ? 'bg-white text-[#1C1917] shadow-sm' : 'text-[#78716C] hover:text-[#1C1917]'}`}>
-            {t === 'empleados' ? `Empleados (${empleados.length})` : `Turnos (${turnos.length})`}
-          </button>
-        ))}
-      </div>
+      {!esEmpleado && (
+        <div className="flex gap-1 bg-[#F5F5F4] p-1 rounded-xl w-fit">
+          {['empleados', 'turnos'].map(t => (
+            <button key={t} onClick={() => setTab(t)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize
+                ${tab === t ? 'bg-white text-[#1C1917] shadow-sm' : 'text-[#78716C] hover:text-[#1C1917]'}`}>
+              {t === 'empleados' ? `Empleados (${empleados.length})` : `Turnos (${turnos.length})`}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* TAB EMPLEADOS */}
       {tab === 'empleados' && (
         <div className="space-y-4">
           <div className="flex justify-end">
-            <button onClick={abrirCrearEmpleado}
-              className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
-              + Nuevo empleado
-            </button>
+            {puedeGestionar && (
+              <button onClick={abrirCrearEmpleado}
+                className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+                + Nuevo empleado
+              </button>
+            )}
           </div>
 
           {empleados.length === 0 ? (
@@ -341,12 +349,16 @@ export default function Personal() {
                       <button onClick={() => abrirVerDisponibilidad(e)} className="text-xs px-3 py-1.5 rounded-lg border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4]">
                         Disponibilidad
                       </button>
-                      <button onClick={() => abrirEditarEmpleado(e)} className="text-xs px-3 py-1.5 rounded-lg border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4]">
-                        Editar
-                      </button>
-                      <button onClick={() => eliminarEmpleado(e)} className="text-xs px-3 py-1.5 rounded-lg border border-red-100 text-red-600 hover:bg-red-50">
-                        Eliminar
-                      </button>
+                      {puedeGestionar && (
+                        <button onClick={() => abrirEditarEmpleado(e)} className="text-xs px-3 py-1.5 rounded-lg border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4]">
+                          Editar
+                        </button>
+                      )}
+                      {esPropietario && (
+                        <button onClick={() => eliminarEmpleado(e)} className="text-xs px-3 py-1.5 rounded-lg border border-red-100 text-red-600 hover:bg-red-50">
+                          Eliminar
+                        </button>
+                      )}
                     </div>
                   </div>
                 )
@@ -357,13 +369,15 @@ export default function Personal() {
       )}
 
       {/* TAB TURNOS */}
-      {tab === 'turnos' && (
+      {tab === 'turnos' && !esEmpleado && (
         <div className="space-y-4">
           <div className="flex justify-end">
-            <button onClick={() => { setFormTurno(turnoVacio); setError(''); setModalTurno(true) }}
-              className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
-              + Nuevo turno
-            </button>
+            {puedeGestionar && (
+              <button onClick={() => { setFormTurno(turnoVacio); setError(''); setModalTurno(true) }}
+                className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+                + Nuevo turno
+              </button>
+            )}
           </div>
           <div className="bg-white rounded-2xl border border-[#E7E5E4] overflow-hidden">
             <table className="w-full text-sm">

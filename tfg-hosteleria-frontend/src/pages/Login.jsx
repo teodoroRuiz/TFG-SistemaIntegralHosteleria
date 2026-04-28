@@ -15,7 +15,7 @@ export default function Login({ onLogin }) {
     try {
       const data = await authService.login(email, password)
       onLogin(
-        { name: data.name, email: data.email, role: data.role },
+        { id: data.id, name: data.name, email: data.email, role: data.role },
         data.token
       )
     } catch (err) {

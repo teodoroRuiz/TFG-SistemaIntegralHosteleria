@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { facturasService, proveedoresService } from '../services/api'
 
 function Modal({ titulo, onClose, children, wide }) {
@@ -27,7 +27,6 @@ const facturaVacia = {
   baseImponible: '', porcentajeIva: 21, concepto: '', estado: 'pendiente'
 }
 
-// Genera y descarga un PDF de las facturas seleccionadas usando solo el navegador
 function generarPdfFacturas(facturas) {
   const fmt = (n) => Number(n || 0).toLocaleString('es-ES', { minimumFractionDigits: 2 })
   const fmtFecha = (f) => f ? new Date(f).toLocaleDateString('es-ES') : '—'
@@ -90,12 +89,17 @@ function generarPdfFacturas(facturas) {
   setTimeout(() => { win.print() }, 400)
 }
 
-export default function Facturas() {
+export default function Facturas({ user }) {
+  const esPropietario = user?.role === 'Propietario'
+  const esEncargado = user?.role === 'Encargado'
+  const puedeGestionar = esPropietario || esEncargado
   const [facturas, setFacturas] = useState([])
   const [proveedores, setProveedores] = useState([])
   const [loading, setLoading] = useState(true)
   const [busqueda, setBusqueda] = useState('')
   const [filtroEstado, setFiltroEstado] = useState('todos')
+  const [fechaDesde, setFechaDesde] = useState('')
+  const [fechaHasta, setFechaHasta] = useState('')
 
   const [modalForm, setModalForm] = useState(false)
   const [modalDetalle, setModalDetalle] = useState(false)
@@ -108,9 +112,12 @@ export default function Facturas() {
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
 
-  // Estado para el selector PDF
-  const [pdfFiltro, setPdfFiltro] = useState('todas') // 'todas' | 'pendiente' | 'pagada' | 'vencida' | 'personalizada'
-  const [pdfSeleccion, setPdfSeleccion] = useState([]) // IDs seleccionados manualmente
+  const [subiendoDoc, setSubiendoDoc] = useState(false)
+  const [errorDoc, setErrorDoc] = useState('')
+  const inputDocRef = useRef(null)
+
+  const [pdfFiltro, setPdfFiltro] = useState('todas')
+  const [pdfSeleccion, setPdfSeleccion] = useState([])
 
   useEffect(() => { cargar() }, [])
 
@@ -152,6 +159,7 @@ export default function Facturas() {
   const abrirDetalle = async (f) => {
     setSeleccionada(f)
     setDetalle(null)
+    setErrorDoc('')
     setModalDetalle(true)
     try {
       const data = await facturasService.getById(f.id ?? f.Id)
@@ -163,6 +171,22 @@ export default function Facturas() {
     setPdfFiltro('todas')
     setPdfSeleccion([])
     setModalPdf(true)
+  }
+
+  const subirDocumento = async (archivo) => {
+    if (!seleccionada) return
+    setSubiendoDoc(true)
+    setErrorDoc('')
+    try {
+      const id = seleccionada.id ?? seleccionada.Id
+      await facturasService.subirDocumento(id, archivo)
+      const data = await facturasService.getById(id)
+      setDetalle(data)
+    } catch (err) {
+      setErrorDoc(err.message)
+    } finally {
+      setSubiendoDoc(false)
+    }
   }
 
   const guardar = async () => {
@@ -186,7 +210,6 @@ export default function Facturas() {
         await facturasService.create({ ...payload, lineas: [] })
       }
       await cargar()
-      setModalPdf(false)
       setModalForm(false)
     } catch (err) { setError(err.message) }
     finally { setGuardando(false) }
@@ -239,14 +262,16 @@ export default function Facturas() {
     const coincideBusqueda = numero.includes(busqueda.toLowerCase()) || proveedor.includes(busqueda.toLowerCase()) || concepto.includes(busqueda.toLowerCase())
     const estado = f.estado ?? f.Estado ?? ''
     const coincideEstado = filtroEstado === 'todos' || estado === filtroEstado
-    return coincideBusqueda && coincideEstado
+    const fechaFactura = new Date(f.fecha ?? f.Fecha ?? '')
+    const coincideFechaDesde = !fechaDesde || fechaFactura >= new Date(fechaDesde)
+    const coincideFechaHasta = !fechaHasta || fechaFactura <= new Date(fechaHasta + 'T23:59:59')
+    return coincideBusqueda && coincideEstado && coincideFechaDesde && coincideFechaHasta
   })
 
   const totalPendiente = facturas
     .filter(f => (f.estado ?? f.Estado) === 'pendiente')
     .reduce((acc, f) => acc + (f.total ?? f.Total ?? 0), 0)
 
-  // Conteo para el modal PDF
   const contarPdfFiltro = (f) => {
     if (f === 'todas') return facturas.length
     if (f === 'personalizada') return pdfSeleccion.length
@@ -259,18 +284,24 @@ export default function Facturas() {
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold text-[#1C1917]">Facturas y gastos</h2>
         <div className="flex gap-2">
-          <button onClick={abrirPdf}
-            className="text-sm px-4 py-2 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors">
-            📄 Descargar PDF
-          </button>
-          <button onClick={exportarCsv}
-            className="text-sm px-4 py-2 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors">
-            📊 Exportar CSV
-          </button>
-          <button onClick={abrirCrear}
-            className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
-            + Nueva factura
-          </button>
+          {esPropietario && (
+            <button onClick={abrirPdf}
+              className="text-sm px-4 py-2 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors">
+              📄 Descargar PDF
+            </button>
+          )}
+          {esPropietario && (
+            <button onClick={exportarCsv}
+              className="text-sm px-4 py-2 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors">
+              📊 Exportar CSV
+            </button>
+          )}
+          {puedeGestionar && (
+            <button onClick={abrirCrear}
+              className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+              + Nueva factura
+            </button>
+          )}
         </div>
       </div>
 
@@ -306,6 +337,24 @@ export default function Facturas() {
           <option value="pagada">Pagada</option>
           <option value="vencida">Vencida</option>
         </select>
+        <div className="flex items-center gap-2">
+          <label className="text-xs text-[#78716C] whitespace-nowrap">Desde</label>
+          <input type="date" value={fechaDesde} onChange={e => setFechaDesde(e.target.value)}
+            className="px-3 py-2 rounded-xl border border-[#E7E5E4] bg-white text-sm text-[#57534E] focus:outline-none focus:border-[#C2714F]" />
+        </div>
+        <div className="flex items-center gap-2">
+          <label className="text-xs text-[#78716C] whitespace-nowrap">Hasta</label>
+          <input type="date" value={fechaHasta} onChange={e => setFechaHasta(e.target.value)}
+            className="px-3 py-2 rounded-xl border border-[#E7E5E4] bg-white text-sm text-[#57534E] focus:outline-none focus:border-[#C2714F]" />
+        </div>
+        {(fechaDesde || fechaHasta) && (
+          <button
+            onClick={() => { setFechaDesde(''); setFechaHasta('') }}
+            className="px-3 py-2 rounded-xl border border-[#E7E5E4] text-xs text-[#78716C] hover:bg-[#F5F5F4] transition-colors"
+          >
+            ✕ Limpiar fechas
+          </button>
+        )}
       </div>
 
       {/* Tabla */}
@@ -351,7 +400,7 @@ export default function Facturas() {
                         <div className="flex items-center gap-2 justify-end">
                           <button onClick={() => abrirDetalle(f)} className="text-xs px-3 py-1.5 rounded-lg border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4]">Ver</button>
                           <button onClick={() => abrirEditar(f)} className="text-xs px-3 py-1.5 rounded-lg border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4]">Editar</button>
-                          <button onClick={() => eliminar(f)} className="text-xs px-3 py-1.5 rounded-lg border border-red-100 text-red-600 hover:bg-red-50">Eliminar</button>
+                          {esPropietario && <button onClick={() => eliminar(f)} className="text-xs px-3 py-1.5 rounded-lg border border-red-100 text-red-600 hover:bg-red-50">Eliminar</button>}
                         </div>
                       </td>
                     </tr>
@@ -369,14 +418,13 @@ export default function Facturas() {
           <div className="space-y-4">
             <p className="text-sm text-[#57534E]">Selecciona qué facturas incluir en el informe PDF:</p>
 
-            {/* Opciones rápidas */}
             <div className="space-y-2">
               {[
-                { valor: 'todas', label: 'Todas las facturas', emoji: '📋' },
-                { valor: 'pendiente', label: 'Solo pendientes', emoji: '🟡' },
-                { valor: 'pagada', label: 'Solo pagadas', emoji: '🟢' },
-                { valor: 'vencida', label: 'Solo vencidas', emoji: '🔴' },
-                { valor: 'personalizada', label: 'Selección manual', emoji: '✏️' },
+                { valor: 'todas',        label: 'Todas las facturas', emoji: '📋' },
+                { valor: 'pendiente',    label: 'Solo pendientes',    emoji: '🟡' },
+                { valor: 'pagada',       label: 'Solo pagadas',       emoji: '🟢' },
+                { valor: 'vencida',      label: 'Solo vencidas',      emoji: '🔴' },
+                { valor: 'personalizada',label: 'Selección manual',   emoji: '✏️' },
               ].map(op => (
                 <label key={op.valor}
                   className={`flex items-center justify-between px-4 py-3 rounded-xl border cursor-pointer transition-colors
@@ -396,7 +444,6 @@ export default function Facturas() {
               ))}
             </div>
 
-            {/* Selección manual */}
             {pdfFiltro === 'personalizada' && (
               <div className="border border-[#E7E5E4] rounded-xl overflow-hidden max-h-56 overflow-y-auto">
                 {facturas.length === 0 ? (
@@ -427,7 +474,9 @@ export default function Facturas() {
             )}
 
             {pdfFiltro === 'personalizada' && pdfSeleccion.length > 0 && (
-              <p className="text-xs text-[#C2714F] font-medium">{pdfSeleccion.length} factura{pdfSeleccion.length !== 1 ? 's' : ''} seleccionada{pdfSeleccion.length !== 1 ? 's' : ''}</p>
+              <p className="text-xs text-[#C2714F] font-medium">
+                {pdfSeleccion.length} factura{pdfSeleccion.length !== 1 ? 's' : ''} seleccionada{pdfSeleccion.length !== 1 ? 's' : ''}
+              </p>
             )}
 
             <div className="flex gap-3 pt-2">
@@ -546,32 +595,39 @@ export default function Facturas() {
                     ? new Date(detalle.fechaVencimiento ?? detalle.FechaVencimiento).toLocaleDateString('es-ES')
                     : '—'}</span>
                 </div>
+                {(detalle.concepto ?? detalle.Concepto) && (
+                  <div className="col-span-2"><span className="text-[#78716C]">Descripción: </span><span className="text-[#1C1917]">{detalle.concepto ?? detalle.Concepto}</span></div>
+                )}
               </div>
-              <div>
-                <p className="text-xs font-medium text-[#57534E] mb-2">Líneas de factura</p>
-                <div className="rounded-xl border border-[#E7E5E4] overflow-hidden">
-                  <table className="w-full text-xs">
-                    <thead>
-                      <tr className="bg-[#FAFAF7] border-b border-[#E7E5E4]">
-                        <th className="text-left px-4 py-2 text-[#78716C]">Descripción</th>
-                        <th className="text-right px-4 py-2 text-[#78716C]">Cant.</th>
-                        <th className="text-right px-4 py-2 text-[#78716C]">Precio</th>
-                        <th className="text-right px-4 py-2 text-[#78716C]">Subtotal</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(detalle.lineas ?? detalle.Lineas ?? []).map((l, i) => (
-                        <tr key={i} className="border-b border-[#F5F5F4]">
-                          <td className="px-4 py-2 text-[#1C1917]">{l.descripcion ?? l.Descripcion}</td>
-                          <td className="px-4 py-2 text-right text-[#57534E]">{l.cantidad ?? l.Cantidad}</td>
-                          <td className="px-4 py-2 text-right text-[#57534E]">{(l.precioUnitario ?? l.PrecioUnitario ?? 0).toFixed(2)} €</td>
-                          <td className="px-4 py-2 text-right font-medium text-[#1C1917]">{(l.subtotal ?? l.Subtotal ?? 0).toFixed(2)} €</td>
+
+              {(detalle.lineas ?? detalle.Lineas ?? []).length > 0 && (
+                <div>
+                  <p className="text-xs font-medium text-[#57534E] mb-2">Líneas de factura</p>
+                  <div className="rounded-xl border border-[#E7E5E4] overflow-hidden">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="bg-[#FAFAF7] border-b border-[#E7E5E4]">
+                          <th className="text-left px-4 py-2 text-[#78716C]">Descripción</th>
+                          <th className="text-right px-4 py-2 text-[#78716C]">Cant.</th>
+                          <th className="text-right px-4 py-2 text-[#78716C]">Precio</th>
+                          <th className="text-right px-4 py-2 text-[#78716C]">Subtotal</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {(detalle.lineas ?? detalle.Lineas ?? []).map((l, i) => (
+                          <tr key={i} className="border-b border-[#F5F5F4]">
+                            <td className="px-4 py-2 text-[#1C1917]">{l.descripcion ?? l.Descripcion}</td>
+                            <td className="px-4 py-2 text-right text-[#57534E]">{l.cantidad ?? l.Cantidad}</td>
+                            <td className="px-4 py-2 text-right text-[#57534E]">{(l.precioUnitario ?? l.PrecioUnitario ?? 0).toFixed(2)} €</td>
+                            <td className="px-4 py-2 text-right font-medium text-[#1C1917]">{(l.subtotal ?? l.Subtotal ?? 0).toFixed(2)} €</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-              </div>
+              )}
+
               <div className="bg-[#FAFAF7] rounded-xl p-4 space-y-1 text-sm">
                 <div className="flex justify-between text-[#57534E]">
                   <span>Base imponible</span>
@@ -585,6 +641,46 @@ export default function Facturas() {
                   <span>Total</span>
                   <span>{(detalle.total ?? detalle.Total ?? 0).toLocaleString('es-ES', { minimumFractionDigits: 2 })} €</span>
                 </div>
+              </div>
+
+              {/* Documento adjunto */}
+              <div className="border-t border-[#E7E5E4] pt-3">
+                <p className="text-xs font-medium text-[#57534E] mb-2">Documento adjunto</p>
+                {(detalle.documentoUrl ?? detalle.DocumentoUrl) ? (
+                  <div className="flex items-center gap-3">
+                    <a
+                      href={`http://localhost:5217/api/facturas/${detalle.id ?? detalle.Id}/documento`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs px-3 py-1.5 rounded-lg bg-[#FDF0EB] text-[#C2714F] hover:bg-[#FADDD1] transition-colors"
+                    >
+                      Ver documento
+                    </a>
+                    <button
+                      onClick={() => inputDocRef.current?.click()}
+                      className="text-xs px-3 py-1.5 rounded-lg border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4]"
+                    >
+                      Cambiar
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => inputDocRef.current?.click()}
+                    disabled={subiendoDoc}
+                    className="text-xs px-3 py-1.5 rounded-lg border border-dashed border-[#C2714F] text-[#C2714F] hover:bg-[#FDF0EB] transition-colors disabled:opacity-60"
+                  >
+                    {subiendoDoc ? 'Subiendo...' : '+ Adjuntar PDF o imagen'}
+                  </button>
+                )}
+                <input
+                  ref={inputDocRef}
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  className="hidden"
+                  onChange={e => { if (e.target.files?.[0]) subirDocumento(e.target.files[0]) }}
+                />
+                {errorDoc && <p className="text-xs text-red-600 mt-1">{errorDoc}</p>}
+                <p className="text-xs text-[#A8A29E] mt-1">PDF, JPG o PNG · máx. 10MB</p>
               </div>
             </div>
           )}

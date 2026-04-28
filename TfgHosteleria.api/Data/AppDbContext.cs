@@ -34,6 +34,9 @@ namespace TfgHosteleria.Api.Data
         public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
         public DbSet<RatingProveedor> RatingsProveedor => Set<RatingProveedor>();
 
+        // ── Chat interno ──────────────────────────────────────────────────
+        public DbSet<MensajeChat> MensajesChat => Set<MensajeChat>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -112,6 +115,12 @@ namespace TfgHosteleria.Api.Data
                 .HasOne(r => r.Proveedor)
                 .WithMany()
                 .HasForeignKey(r => r.ProveedorId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<MensajeChat>()
+                .HasOne(m => m.User)
+                .WithMany()
+                .HasForeignKey(m => m.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
         }

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { notificacionesService } from '../services/api'
+import { useEffect, useRef, useState } from 'react'
+import { chatService, notificacionesService } from '../services/api'
 
 const TIPO_CONFIG = {
   stock_bajo:            { label: 'Stock bajo',        color: 'bg-red-50 text-red-700',    icono: '📦' },
@@ -16,11 +16,32 @@ const TIPO_CONFIG = {
 const getTipoConfig = (tipo) =>
   TIPO_CONFIG[tipo] || { label: tipo, color: 'bg-gray-100 text-gray-600', icono: '🔔' }
 
-export default function Notificaciones() {
+export default function Notificaciones({ user }) {
+  const esPropietario = user?.role === 'Propietario'
+  // Obtener userId del JWT ya que el objeto user no siempre incluye id
+  const getUserIdFromToken = () => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) return null
+      const payload = JSON.parse(atob(token.split('.')[1]))
+      // JwtRegisteredClaimNames.Sub o el claim nameidentifier
+      return parseInt(payload.sub ?? payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier']) || null
+    } catch { return null }
+  }
+  const currentUserId = user?.id ?? getUserIdFromToken()
   const [notificaciones, setNotificaciones] = useState([])
   const [loading, setLoading] = useState(true)
   const [generando, setGenerando] = useState(false)
   const [filtro, setFiltro] = useState('todas')
+  const [tab, setTab] = useState('notificaciones')
+
+  // ── Chat ─────────────────────────────────────────────────────────────
+  const [mensajes, setMensajes] = useState([])
+  const [chatLoading, setChatLoading] = useState(false)
+  const [textoMensaje, setTextoMensaje] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const chatEndRef = useRef(null)
+  const pollingRef = useRef(null)
 
   useEffect(() => { cargar() }, [])
 
@@ -78,6 +99,62 @@ export default function Notificaciones() {
     }
   }
 
+  // ── Funciones de chat ────────────────────────────────────────────────
+  const cargarChat = async () => {
+    setChatLoading(true)
+    try {
+      const data = await chatService.getMensajes()
+      setMensajes(Array.isArray(data) ? data : [])
+    } catch (err) {
+      console.error('Error chat:', err)
+    } finally {
+      setChatLoading(false)
+    }
+  }
+
+  const enviarMensaje = async () => {
+    if (!textoMensaje.trim()) return
+    setEnviando(true)
+    try {
+      const nuevo = await chatService.enviar(textoMensaje.trim())
+      setMensajes(prev => [...prev, nuevo])
+      setTextoMensaje('')
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  const eliminarMensaje = async (id) => {
+    try {
+      await chatService.eliminar(id)
+      setMensajes(prev => prev.filter(m => (m.id ?? m.Id) !== id))
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  useEffect(() => {
+    if (tab === 'chat') {
+      cargarChat()
+      // Polling cada 10 segundos
+      pollingRef.current = setInterval(async () => {
+        try {
+          const data = await chatService.getMensajes()
+          setMensajes(Array.isArray(data) ? data : [])
+        } catch {}
+      }, 10000)
+    } else {
+      clearInterval(pollingRef.current)
+    }
+    return () => clearInterval(pollingRef.current)
+  }, [tab])
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [mensajes])
+
   const filtradas = notificaciones.filter(n => {
     const leida = n.Leida ?? n.leida ?? false
     if (filtro === 'no_leidas') return !leida
@@ -92,7 +169,7 @@ export default function Notificaciones() {
   return (
     <div className="space-y-5 max-w-3xl">
 
-      {/* Cabecera */}
+      {/* Cabecera con tabs */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <h2 className="text-xl font-semibold text-[#1C1917]">Notificaciones</h2>
@@ -121,6 +198,23 @@ export default function Notificaciones() {
         </div>
       </div>
 
+      {/* Tabs */}
+      <div className="flex gap-1 bg-[#F5F5F4] p-1 rounded-xl w-fit">
+        <button
+          onClick={() => setTab('notificaciones')}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${tab === 'notificaciones' ? 'bg-white text-[#1C1917] shadow-sm' : 'text-[#78716C] hover:text-[#1C1917]'}`}
+        >
+          🔔 Alertas {noLeidas > 0 && <span className="ml-1 bg-[#C2714F] text-white text-xs px-1.5 py-0.5 rounded-full">{noLeidas}</span>}
+        </button>
+        <button
+          onClick={() => setTab('chat')}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${tab === 'chat' ? 'bg-white text-[#1C1917] shadow-sm' : 'text-[#78716C] hover:text-[#1C1917]'}`}
+        >
+          💬 Mensajes internos
+        </button>
+      </div>
+
+      {tab === 'notificaciones' && (<>
       {/* Filtros */}
       <div className="flex gap-2">
         {[
@@ -213,6 +307,100 @@ export default function Notificaciones() {
               </div>
             )
           })}
+        </div>
+      )}
+      </>)} {/* fin tab notificaciones */}
+
+      {/* ── Tab Chat interno ── */}
+      {tab === 'chat' && (
+        <div className="flex flex-col h-[calc(100vh-280px)] min-h-96">
+          {/* Mensajes */}
+          <div className="flex-1 bg-white rounded-2xl border border-[#E7E5E4] overflow-y-auto p-4 space-y-3 mb-3">
+            {chatLoading ? (
+              <p className="text-sm text-[#78716C] text-center py-8">Cargando mensajes...</p>
+            ) : mensajes.length === 0 ? (
+              <div className="text-center py-12">
+                <p className="text-3xl mb-2">💬</p>
+                <p className="text-[#1C1917] font-medium">Sin mensajes aún</p>
+                <p className="text-sm text-[#A8A29E] mt-1">Sé el primero en escribir algo.</p>
+              </div>
+            ) : (
+              mensajes.map(m => {
+                const esPropio = (m.userId ?? m.UserId) === currentUserId
+                const nombre = m.nombreUsuario ?? m.NombreUsuario ?? 'Usuario'
+                const rol = m.rolUsuario ?? m.RolUsuario ?? ''
+                const texto = m.texto ?? m.Texto ?? ''
+                const fecha = m.fechaCreacion ?? m.FechaCreacion ?? ''
+                const id = m.id ?? m.Id
+                return (
+                  <div key={id} className={`flex gap-2 ${esPropio ? 'flex-row-reverse' : ''}`}>
+                    {/* Avatar */}
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 ${
+                      rol === 'Propietario' ? 'bg-amber-100 text-amber-700' :
+                      rol === 'Encargado' ? 'bg-blue-100 text-blue-700' :
+                      'bg-green-100 text-green-700'
+                    }`}>
+                      {nombre.charAt(0).toUpperCase()}
+                    </div>
+                    <div className={`max-w-xs ${esPropio ? 'items-end' : 'items-start'} flex flex-col gap-0.5`}>
+                      {!esPropio && (
+                        <p className="text-xs text-[#78716C] px-1">
+                          <span className="font-medium text-[#1C1917]">{nombre}</span>
+                          <span className={`ml-1.5 text-xs px-1.5 py-0.5 rounded-full ${
+                            rol === 'Propietario' ? 'bg-amber-50 text-amber-700' :
+                            rol === 'Encargado' ? 'bg-blue-50 text-blue-700' :
+                            'bg-green-50 text-green-700'
+                          }`}>{rol}</span>
+                        </p>
+                      )}
+                      <div className={`group relative px-4 py-2.5 rounded-2xl text-sm ${
+                        esPropio
+                          ? 'bg-[#C2714F] text-white rounded-tr-sm'
+                          : 'bg-[#F5F5F4] text-[#1C1917] rounded-tl-sm'
+                      }`}>
+                        {texto}
+                        {(esPropietario || esPropio) && (
+                          <button
+                            onClick={() => eliminarMensaje(id)}
+                            className="absolute -top-2 -right-2 w-5 h-5 bg-white border border-[#E7E5E4] rounded-full text-[#A8A29E] hover:text-red-500 text-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center shadow-sm"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#A8A29E] px-1">
+                        {new Date(fecha).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
+                        {' · '}
+                        {new Date(fecha).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })}
+                      </p>
+                    </div>
+                  </div>
+                )
+              })
+            )}
+            <div ref={chatEndRef} />
+          </div>
+
+          {/* Input */}
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={textoMensaje}
+              onChange={e => setTextoMensaje(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && !e.shiftKey && enviarMensaje()}
+              placeholder="Escribe un mensaje... (Enter para enviar)"
+              maxLength={500}
+              className="flex-1 px-4 py-3 rounded-xl border border-[#E7E5E4] text-sm focus:outline-none focus:border-[#C2714F] bg-white"
+            />
+            <button
+              onClick={enviarMensaje}
+              disabled={enviando || !textoMensaje.trim()}
+              className="px-5 py-3 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-50 transition-colors"
+            >
+              {enviando ? '...' : '↑'}
+            </button>
+          </div>
+          <p className="text-xs text-[#A8A29E] mt-1 text-right">{textoMensaje.length}/500 · actualización automática cada 10 seg</p>
         </div>
       )}
     </div>

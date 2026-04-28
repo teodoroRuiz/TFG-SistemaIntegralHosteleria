@@ -23,7 +23,7 @@ namespace TfgHosteleria.Api.Controllers
         // GET api/estadisticas/dashboard
         // ─────────────────────────────────────────────────────────────
         [HttpGet("dashboard")]
-        [Authorize(Roles = Roles.Propietario)]
+        [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerDashboard()
         {
             var ahora = DateTime.UtcNow;
@@ -189,7 +189,7 @@ namespace TfgHosteleria.Api.Controllers
         // GET api/estadisticas/comparativo-mensual
         // ─────────────────────────────────────────────────────────────
         [HttpGet("comparativo-mensual")]
-        [Authorize(Roles = Roles.Propietario)]
+        [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerComparativoMensual([FromQuery] int meses = 12)
         {
             var hasta = DateTime.UtcNow;
@@ -246,7 +246,7 @@ namespace TfgHosteleria.Api.Controllers
         // GET api/estadisticas/gastos-por-categoria
         // ─────────────────────────────────────────────────────────────
         [HttpGet("gastos-por-categoria")]
-        [Authorize(Roles = Roles.Propietario)]
+        [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerGastosPorCategoria(
             [FromQuery] DateTime? desde,
             [FromQuery] DateTime? hasta)
@@ -297,7 +297,7 @@ namespace TfgHosteleria.Api.Controllers
         // GET api/estadisticas/gastos-por-proveedor
         // ─────────────────────────────────────────────────────────────
         [HttpGet("gastos-por-proveedor")]
-        [Authorize(Roles = Roles.Propietario)]
+        [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerGastosPorProveedor(
             [FromQuery] DateTime? desde,
             [FromQuery] DateTime? hasta)
@@ -353,7 +353,7 @@ namespace TfgHosteleria.Api.Controllers
         // GET api/estadisticas/alertas-tendencia
         // ─────────────────────────────────────────────────────────────
         [HttpGet("alertas-tendencia")]
-        [Authorize(Roles = Roles.Propietario)]
+        [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerAlertasTendencia()
         {
             var ahora = DateTime.UtcNow;

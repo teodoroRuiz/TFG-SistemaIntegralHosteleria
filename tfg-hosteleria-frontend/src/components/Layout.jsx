@@ -36,9 +36,29 @@ const ROLE_LABELS = {
   Empleado:    { label: 'Empleado',    color: 'bg-[#F0FDF4] text-[#166534]' },
 }
 
+const MENU_POR_ROL = {
+  Propietario: ['dashboard', 'inventario', 'proveedores', 'facturas', 'estadisticas', 'personal', 'agenda', 'notificaciones'],
+  Encargado:   ['dashboard', 'inventario', 'proveedores', 'facturas', 'estadisticas', 'personal', 'agenda', 'notificaciones'],
+  Empleado:    ['agenda', 'personal', 'notificaciones'],
+}
+
+// Módulos que cada rol puede VER pero no acceder (aparecen bloqueados en el menú)
+const MENU_BLOQUEADO_POR_ROL = {
+  Propietario: [],
+  Encargado:   [],
+  Empleado:    ['dashboard', 'inventario', 'proveedores', 'facturas', 'estadisticas'],
+}
+
 export default function Layout({ user, onLogout }) {
-  const [activePage, setActivePage] = useState('dashboard')
+  const paginasPermitidas = MENU_POR_ROL[user.role] || ['dashboard']
+  const paginasBloqueadas = MENU_BLOQUEADO_POR_ROL[user.role] || []
+
+  const [activePage, setActivePage] = useState(paginasPermitidas[0] || 'dashboard')
   const [sidebarOpen, setSidebarOpen] = useState(true)
+
+  const safeNavigate = (page) => {
+    if (paginasPermitidas.includes(page)) setActivePage(page)
+  }
 
   const PageComponent = PAGES[activePage]
   const roleInfo = ROLE_LABELS[user.role] || { label: user.role, color: 'bg-gray-100 text-gray-700' }
@@ -55,20 +75,32 @@ export default function Layout({ user, onLogout }) {
           )}
         </div>
         <nav className="flex-1 py-4 space-y-1 px-2 overflow-y-auto">
-          {MENU.map((item) => (
-            <button
-              key={item.key}
-              onClick={() => setActivePage(item.key)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors
-                ${activePage === item.key
-                  ? 'bg-[#FDF0EB] text-[#C2714F] font-medium'
-                  : 'text-[#57534E] hover:bg-[#F5F5F4]'
-                }`}
-            >
-              <span className="text-base shrink-0">{item.icon}</span>
-              {sidebarOpen && <span className="truncate">{item.label}</span>}
-            </button>
-          ))}
+          {MENU.map((item) => {
+            const bloqueado = paginasBloqueadas.includes(item.key)
+            const activo = activePage === item.key
+            return (
+              <button
+                key={item.key}
+                onClick={() => !bloqueado && setActivePage(item.key)}
+                title={bloqueado ? 'Sin acceso con tu rol' : item.label}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors
+                  ${bloqueado
+                    ? 'text-[#C8C4C0] cursor-not-allowed opacity-50'
+                    : activo
+                      ? 'bg-[#FDF0EB] text-[#C2714F] font-medium'
+                      : 'text-[#57534E] hover:bg-[#F5F5F4]'
+                  }`}
+              >
+                <span className={`text-base shrink-0 ${bloqueado ? 'grayscale' : ''}`}>{item.icon}</span>
+                {sidebarOpen && (
+                  <span className="truncate flex-1 text-left">{item.label}</span>
+                )}
+                {sidebarOpen && bloqueado && (
+                  <span className="text-xs text-[#C8C4C0]">🔒</span>
+                )}
+              </button>
+            )
+          })}
         </nav>
         {sidebarOpen && (
           <div className="p-4 border-t border-[#E7E5E4]">
@@ -100,7 +132,7 @@ export default function Layout({ user, onLogout }) {
           </h1>
         </header>
         <main className="flex-1 p-6 overflow-auto">
-          <PageComponent user={user} onNavigate={setActivePage} />
+          <PageComponent user={user} onNavigate={safeNavigate} />
         </main>
       </div>
     </div>

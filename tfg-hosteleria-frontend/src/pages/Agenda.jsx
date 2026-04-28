@@ -202,7 +202,10 @@ function CalendarioMensual({ eventos, tareas }) {
   )
 }
 
-export default function Agenda() {
+export default function Agenda({ user }) {
+  const esPropietario = user?.role === 'Propietario'
+  const esEncargado = user?.role === 'Encargado'
+  const puedeGestionar = esPropietario || esEncargado
   const [tab, setTab] = useState('calendario')
   const [eventos, setEventos] = useState([])
   const [tareas, setTareas] = useState([])
@@ -354,10 +357,10 @@ export default function Agenda() {
       {tab === 'calendario' && (
         <div className="space-y-4">
           <div className="flex gap-2 justify-end">
-            <button onClick={abrirCrearEvento}
+            {puedeGestionar && <button onClick={abrirCrearEvento}
               className="text-sm px-4 py-2 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors">
               + Evento
-            </button>
+            </button>}
             <button onClick={abrirCrearTarea}
               className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
               + Tarea
@@ -371,10 +374,10 @@ export default function Agenda() {
       {tab === 'eventos' && (
         <div className="space-y-4">
           <div className="flex justify-end">
-            <button onClick={abrirCrearEvento}
+            {puedeGestionar && <button onClick={abrirCrearEvento}
               className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
               + Nuevo evento
-            </button>
+            </button>}
           </div>
           {eventos.length === 0 ? (
             <p className="text-sm text-[#A8A29E]">No hay eventos registrados.</p>
@@ -410,8 +413,8 @@ export default function Agenda() {
                       </div>
                     </div>
                     <div className="flex gap-2 shrink-0">
-                      <button onClick={() => abrirEditarEvento(e)} className="text-xs px-3 py-1.5 rounded-lg border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4]">Editar</button>
-                      <button onClick={() => eliminarEvento(e)} className="text-xs px-3 py-1.5 rounded-lg border border-red-100 text-red-600 hover:bg-red-50">Eliminar</button>
+                      {puedeGestionar && <button onClick={() => abrirEditarEvento(e)} className="text-xs px-3 py-1.5 rounded-lg border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4]">Editar</button>}
+                      {puedeGestionar && <button onClick={() => eliminarEvento(e)} className="text-xs px-3 py-1.5 rounded-lg border border-red-100 text-red-600 hover:bg-red-50">Eliminar</button>}
                     </div>
                   </div>
                 )

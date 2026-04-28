@@ -49,6 +49,21 @@ namespace TfgHosteleria.Api.Controllers
             _contexto.Articulos.Add(articulo);
             await _contexto.SaveChangesAsync();
 
+            // Registrar movimiento de entrada inicial si el stock de alta es mayor que cero
+            if (articulo.StockActual > 0)
+            {
+                var movimientoInicial = new TfgHosteleria.Api.Models.MovimientoInventario
+                {
+                    ArticuloId = articulo.Id,
+                    Cantidad = articulo.StockActual,
+                    Tipo = "entrada",
+                    Motivo = "Stock inicial al dar de alta el artículo",
+                    Fecha = DateTime.UtcNow
+                };
+                _contexto.MovimientosInventario.Add(movimientoInicial);
+                await _contexto.SaveChangesAsync();
+            }
+
             return CreatedAtAction(
                 nameof(ObtenerArticuloPorId),
                 new { id = articulo.Id },

@@ -58,7 +58,34 @@ namespace TfgHosteleria.Api.Controllers
                 .Include(f => f.Proveedor)
                 .Include(f => f.Lineas)
                     .ThenInclude(l => l.Articulo)
-                .FirstOrDefaultAsync(f => f.Id == id);
+                .Where(f => f.Id == id)
+                .Select(f => new
+                {
+                    f.Id,
+                    f.Numero,
+                    f.ProveedorId,
+                    NombreProveedor = f.Proveedor != null ? f.Proveedor.Nombre : null,
+                    f.Fecha,
+                    f.FechaVencimiento,
+                    f.BaseImponible,
+                    f.PorcentajeIva,
+                    f.CuotaIva,
+                    f.Total,
+                    f.Concepto,
+                    f.Estado,
+                    f.DocumentoUrl,
+                    Lineas = f.Lineas.Select(l => new
+                    {
+                        l.Id,
+                        l.ArticuloId,
+                        NombreArticulo = l.Articulo != null ? l.Articulo.Nombre : null,
+                        l.Descripcion,
+                        l.Cantidad,
+                        l.PrecioUnitario,
+                        l.Subtotal
+                    })
+                })
+                .FirstOrDefaultAsync();
 
             if (factura == null)
                 return NotFound(new { mensaje = "Factura no encontrada." });
@@ -303,7 +330,7 @@ namespace TfgHosteleria.Api.Controllers
         // POST api/facturas/{id}/documento
         [HttpPost("{id}/documento")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
-        public async Task<ActionResult> SubirDocumento(int id, IFormFile archivo)
+        public async Task<ActionResult> SubirDocumento(int id, [FromForm] IFormFile archivo)
         {
             var factura = await _contexto.Facturas.FindAsync(id);
 
@@ -351,6 +378,7 @@ namespace TfgHosteleria.Api.Controllers
 
         // GET api/facturas/{id}/documento — Descargar el documento
         [HttpGet("{id}/documento")]
+        [AllowAnonymous]
         public async Task<ActionResult> DescargarDocumento(int id)
         {
             var factura = await _contexto.Facturas.FindAsync(id);

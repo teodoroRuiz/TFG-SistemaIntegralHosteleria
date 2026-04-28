@@ -410,6 +410,34 @@ namespace TfgHosteleria.api.Migrations
                     b.ToTable("Proveedores");
                 });
 
+            // ── NUEVO: RatingProveedor ────────────────────────────────────────
+            modelBuilder.Entity("TfgHosteleria.Api.Models.RatingProveedor", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comentario")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ProveedorId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Puntuacion")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProveedorId");
+
+                    b.ToTable("RatingsProveedor");
+                });
+
             modelBuilder.Entity("TfgHosteleria.Api.Models.Tarea", b =>
                 {
                     b.Property<int>("Id")
@@ -600,6 +628,18 @@ namespace TfgHosteleria.api.Migrations
                         .IsRequired();
 
                     b.Navigation("Articulo");
+                });
+
+            // ── NUEVO: RatingProveedor FK ─────────────────────────────────────
+            modelBuilder.Entity("TfgHosteleria.Api.Models.RatingProveedor", b =>
+                {
+                    b.HasOne("TfgHosteleria.Api.Models.Proveedor", "Proveedor")
+                        .WithMany()
+                        .HasForeignKey("ProveedorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Proveedor");
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.Tarea", b =>

@@ -66,7 +66,8 @@ namespace TfgHosteleria.Api.Controllers
                 Token = token,
                 Name = user.Name,
                 Email = user.Email,
-                Role = user.Role
+                Role = user.Role,
+                Id = user.Id
             });
         }
 
@@ -92,7 +93,8 @@ namespace TfgHosteleria.Api.Controllers
                 Token = token,
                 Name = user.Name,
                 Email = user.Email,
-                Role = user.Role
+                Role = user.Role,
+                Id = user.Id
             });
         }
 

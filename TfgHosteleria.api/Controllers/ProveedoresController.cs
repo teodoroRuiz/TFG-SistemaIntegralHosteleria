@@ -135,20 +135,40 @@ namespace TfgHosteleria.Api.Controllers
                 })
                 .ToListAsync();
 
+            var articulosIds = await _contexto.ArticulosProveedor
+                .Where(ap => ap.ProveedorId == id)
+                .Select(ap => ap.ArticuloId)
+                .ToListAsync();
+
+            var movimientos = await _contexto.MovimientosInventario
+                .Include(m => m.Articulo)
+                .Where(m => articulosIds.Contains(m.ArticuloId) && m.Tipo == "entrada")
+                .OrderByDescending(m => m.Fecha)
+                .Select(m => new
+                {
+                    m.Id,
+                    m.ArticuloId,
+                    NombreArticulo = m.Articulo != null ? m.Articulo.Nombre : null,
+                    m.Cantidad,
+                    m.Motivo,
+                    m.Fecha
+                })
+                .ToListAsync();
+
             return Ok(new
             {
                 ProveedorId = id,
                 NombreProveedor = proveedor.Nombre,
                 TotalFacturas = facturas.Count,
                 TotalGastado = Math.Round(facturas.Sum(f => f.Total), 2),
-                Facturas = facturas
+                Facturas = facturas,
+                Movimientos = movimientos
             });
         }
 
         // CU13 — Añadir rating a un proveedor
         // POST api/proveedores/{id}/ratings
         [HttpPost("{id}/ratings")]
-        [Authorize(Roles = Roles.Propietario)]
         public async Task<ActionResult> AgregarRating(int id, CrearRatingDto dto)
         {
             var proveedor = await _contexto.Proveedores.FindAsync(id);
