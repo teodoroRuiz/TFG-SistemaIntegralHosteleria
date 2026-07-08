@@ -46,6 +46,15 @@ export const authService = {
   login: (email, password) => api.post('/auth/login', { email, password }),
   register: (data) => api.post('/auth/register', data),
   me: () => api.get('/auth/me'),
+  seleccionarNegocio: (negocioId) => api.post('/auth/seleccionar-negocio', negocioId),
+}
+
+// Negocios
+export const negociosService = {
+  misNegocios: () => api.get('/negocios/mis-negocios'),
+  crear: (data) => api.post('/negocios', data),
+  update: (id, data) => api.put(`/negocios/${id}`, data),
+  delete: (id) => api.delete(`/negocios/${id}`),
 }
 
 // Artículos

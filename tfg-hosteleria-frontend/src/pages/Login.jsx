@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { authService } from '../services/api'
 
-export default function Login({ onLogin }) {
+export default function Login({ onLogin, onNecesitaNegocio }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -14,6 +14,12 @@ export default function Login({ onLogin }) {
 
     try {
       const data = await authService.login(email, password)
+
+      if (Array.isArray(data.negocios)) {
+        onNecesitaNegocio(data)
+        return
+      }
+
       onLogin(
         { id: data.id, name: data.name, email: data.email, role: data.role },
         data.token
