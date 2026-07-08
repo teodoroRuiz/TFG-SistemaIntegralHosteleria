@@ -15,7 +15,7 @@ namespace TfgHosteleria.Api.Services
             _configuration = configuration;
         }
 
-        public string CreateToken(User user)
+        public string CreateToken(User user, int? negocioId = null)
         {
             var jwtSettings = _configuration.GetSection("Jwt");
 
@@ -31,6 +31,11 @@ namespace TfgHosteleria.Api.Services
                 new Claim(ClaimTypes.Role, user.Role),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
+
+            if (negocioId.HasValue)
+            {
+                claims.Add(new Claim("negocioId", negocioId.Value.ToString()));
+            }
 
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);

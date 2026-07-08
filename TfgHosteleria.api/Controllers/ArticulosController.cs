@@ -18,10 +18,18 @@ namespace TfgHosteleria.Api.Controllers
             _contexto = contexto;
         }
 
+        private int? ObtenerNegocioId()
+        {
+            var valor = User.FindFirst("negocioId")?.Value;
+            return int.TryParse(valor, out var id) ? id : null;
+        }
+
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Articulo>>> ObtenerArticulos()
         {
+            var negocioId = ObtenerNegocioId();
             var articulos = await _contexto.Articulos
+                .Where(a => a.NegocioId == negocioId)
                 .OrderBy(a => a.Nombre)
                 .ToListAsync();
 
@@ -31,7 +39,9 @@ namespace TfgHosteleria.Api.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<Articulo>> ObtenerArticuloPorId(int id)
         {
-            var articulo = await _contexto.Articulos.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var articulo = await _contexto.Articulos
+                .FirstOrDefaultAsync(a => a.Id == id && a.NegocioId == negocioId);
 
             if (articulo == null)
             {
@@ -45,6 +55,7 @@ namespace TfgHosteleria.Api.Controllers
         public async Task<ActionResult<Articulo>> CrearArticulo(Articulo articulo)
         {
             articulo.FechaCreacion = DateTime.UtcNow;
+            articulo.NegocioId = ObtenerNegocioId();
 
             _contexto.Articulos.Add(articulo);
             await _contexto.SaveChangesAsync();
@@ -74,7 +85,9 @@ namespace TfgHosteleria.Api.Controllers
         [HttpPut("{id}")]
         public async Task<ActionResult> ActualizarArticulo(int id, Articulo articuloActualizado)
         {
-            var articulo = await _contexto.Articulos.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var articulo = await _contexto.Articulos
+                .FirstOrDefaultAsync(a => a.Id == id && a.NegocioId == negocioId);
 
             if (articulo == null)
             {
@@ -98,7 +111,9 @@ namespace TfgHosteleria.Api.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult> EliminarArticulo(int id)
         {
-            var articulo = await _contexto.Articulos.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var articulo = await _contexto.Articulos
+                .FirstOrDefaultAsync(a => a.Id == id && a.NegocioId == negocioId);
 
             if (articulo == null)
             {
@@ -114,8 +129,9 @@ namespace TfgHosteleria.Api.Controllers
         [HttpGet("stock-bajo")]
         public async Task<ActionResult<IEnumerable<Articulo>>> ObtenerArticulosStockBajo()
         {
+            var negocioId = ObtenerNegocioId();
             var articulos = await _contexto.Articulos
-                .Where(a => a.StockActual <= a.StockMinimo && a.Activo)
+                .Where(a => a.NegocioId == negocioId && a.StockActual <= a.StockMinimo && a.Activo)
                 .OrderBy(a => a.StockActual)
                 .ToListAsync();
 
@@ -125,8 +141,9 @@ namespace TfgHosteleria.Api.Controllers
         [HttpGet("reposicion")]
         public async Task<ActionResult> ObtenerPropuestaReposicion()
         {
+            var negocioId = ObtenerNegocioId();
             var articulos = await _contexto.Articulos
-                .Where(a => a.Activo && a.StockActual <= a.StockMinimo)
+                .Where(a => a.NegocioId == negocioId && a.Activo && a.StockActual <= a.StockMinimo)
                 .ToListAsync();
 
             var resultado = articulos.Select(a => new

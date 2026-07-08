@@ -22,5 +22,6 @@ namespace TfgHosteleria.Api.Models
         public decimal PrecioUnitario { get; set; }
 
         public decimal Subtotal { get; set; }
+        public int? NegocioId { get; set; }
     }
 }

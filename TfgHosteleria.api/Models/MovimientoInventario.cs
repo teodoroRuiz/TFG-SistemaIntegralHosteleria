@@ -19,5 +19,6 @@ namespace TfgHosteleria.Api.Models
         public string? Motivo { get; set; }
 
         public DateTime Fecha { get; set; } = DateTime.UtcNow;
+        public int? NegocioId { get; set; }
     }
 }

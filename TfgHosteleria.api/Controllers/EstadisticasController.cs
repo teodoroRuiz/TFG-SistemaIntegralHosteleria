@@ -18,6 +18,12 @@ namespace TfgHosteleria.Api.Controllers
             _contexto = contexto;
         }
 
+        private int? ObtenerNegocioId()
+        {
+            var valor = User.FindFirst("negocioId")?.Value;
+            return int.TryParse(valor, out var id) ? id : null;
+        }
+
         // ─────────────────────────────────────────────────────────────
         // CU21 — Dashboard con KPIs principales
         // GET api/estadisticas/dashboard
@@ -26,6 +32,7 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerDashboard()
         {
+            var negocioId = ObtenerNegocioId();
             var ahora = DateTime.UtcNow;
             var inicioMes = new DateTime(ahora.Year, ahora.Month, 1, 0, 0, 0, DateTimeKind.Utc);
             var finMes = inicioMes.AddMonths(1).AddTicks(-1);
@@ -33,20 +40,21 @@ namespace TfgHosteleria.Api.Controllers
 
             // Gastos del mes actual
             var gastosMes = await _contexto.Facturas
-                .Where(f => f.Activo && f.Fecha >= inicioMes && f.Fecha <= finMes)
+                .Where(f => f.NegocioId == negocioId && f.Activo && f.Fecha >= inicioMes && f.Fecha <= finMes)
                 .SumAsync(f => (decimal?)f.Total) ?? 0;
 
             // Facturas pendientes de pago
             var facturasPendientes = await _contexto.Facturas
-                .CountAsync(f => f.Activo && f.Estado == EstadosFactura.Pendiente);
+                .CountAsync(f => f.NegocioId == negocioId && f.Activo && f.Estado == EstadosFactura.Pendiente);
 
             var importePendiente = await _contexto.Facturas
-                .Where(f => f.Activo && f.Estado == EstadosFactura.Pendiente)
+                .Where(f => f.NegocioId == negocioId && f.Activo && f.Estado == EstadosFactura.Pendiente)
                 .SumAsync(f => (decimal?)f.Total) ?? 0;
 
             // Próximos vencimientos (7 días)
             var proximosVencimientos = await _contexto.Facturas
-                .CountAsync(f => f.Activo
+                .CountAsync(f => f.NegocioId == negocioId
+                              && f.Activo
                               && f.Estado == EstadosFactura.Pendiente
                               && f.FechaVencimiento.HasValue
                               && f.FechaVencimiento <= en7Dias
@@ -54,12 +62,12 @@ namespace TfgHosteleria.Api.Controllers
 
             // Artículos con stock bajo
             var articulosStockBajo = await _contexto.Articulos
-                .CountAsync(a => a.Activo && a.StockActual <= a.StockMinimo);
+                .CountAsync(a => a.NegocioId == negocioId && a.Activo && a.StockActual <= a.StockMinimo);
 
             // Artículos con mayor consumo (top 5 por salidas del mes)
             var topConsumo = await _contexto.MovimientosInventario
                 .Include(m => m.Articulo)
-                .Where(m => m.Tipo == "salida" && m.Fecha >= inicioMes)
+                .Where(m => m.NegocioId == negocioId && m.Tipo == "salida" && m.Fecha >= inicioMes)
                 .GroupBy(m => new { m.ArticuloId, m.Articulo!.Nombre, m.Articulo.Unidad })
                 .Select(g => new
                 {
@@ -75,7 +83,7 @@ namespace TfgHosteleria.Api.Controllers
             // Proveedor con mayor gasto del mes
             var topProveedores = await _contexto.Facturas
                 .Include(f => f.Proveedor)
-                .Where(f => f.Activo && f.Fecha >= inicioMes && f.Proveedor != null)
+                .Where(f => f.NegocioId == negocioId && f.Activo && f.Fecha >= inicioMes && f.Proveedor != null)
                 .GroupBy(f => new { f.ProveedorId, f.Proveedor!.Nombre })
                 .Select(g => new
                 {
@@ -90,18 +98,19 @@ namespace TfgHosteleria.Api.Controllers
 
             // Turnos sin asignar próximos
             var turnosSinAsignar = await _contexto.Turnos
-                .CountAsync(t => t.EmpleadoId == null && t.Fecha >= ahora.Date);
+                .CountAsync(t => t.NegocioId == negocioId && t.EmpleadoId == null && t.Fecha >= ahora.Date);
 
             // Tareas vencidas
             var tareasVencidas = await _contexto.Tareas
-                .CountAsync(t => t.Activo
+                .CountAsync(t => t.NegocioId == negocioId
+                              && t.Activo
                               && t.Estado != EstadosTarea.Completada
                               && t.FechaLimite.HasValue
                               && t.FechaLimite < ahora);
 
             // Notificaciones no leídas
             var notificacionesPendientes = await _contexto.Notificaciones
-                .CountAsync(n => !n.Leida);
+                .CountAsync(n => n.NegocioId == negocioId && !n.Leida);
 
             return Ok(new
             {
@@ -144,9 +153,10 @@ namespace TfgHosteleria.Api.Controllers
             [FromQuery] int? proveedorId,
             [FromQuery] string? estado)
         {
+            var negocioId = ObtenerNegocioId();
             var query = _contexto.Facturas
                 .Include(f => f.Proveedor)
-                .Where(f => f.Activo)
+                .Where(f => f.NegocioId == negocioId && f.Activo)
                 .AsQueryable();
 
             if (desde.HasValue) query = query.Where(f => f.Fecha >= desde);
@@ -192,16 +202,17 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerComparativoMensual([FromQuery] int meses = 12)
         {
+            var negocioId = ObtenerNegocioId();
             var hasta = DateTime.UtcNow;
             var desde = new DateTime(hasta.Year, hasta.Month, 1, 0, 0, 0, DateTimeKind.Utc)
                             .AddMonths(-(meses - 1));
 
             var facturas = await _contexto.Facturas
-                .Where(f => f.Activo && f.Fecha >= desde)
+                .Where(f => f.NegocioId == negocioId && f.Activo && f.Fecha >= desde)
                 .ToListAsync();
 
             var movimientos = await _contexto.MovimientosInventario
-                .Where(m => m.Fecha >= desde)
+                .Where(m => m.NegocioId == negocioId && m.Fecha >= desde)
                 .ToListAsync();
 
             var resultado = new List<object>();
@@ -251,10 +262,11 @@ namespace TfgHosteleria.Api.Controllers
             [FromQuery] DateTime? desde,
             [FromQuery] DateTime? hasta)
         {
+            var negocioId = ObtenerNegocioId();
             var query = _contexto.LineasFactura
                 .Include(l => l.Articulo)
                 .Include(l => l.Factura)
-                .Where(l => l.Articulo != null && l.Factura != null && l.Factura.Activo)
+                .Where(l => l.NegocioId == negocioId && l.Articulo != null && l.Factura != null && l.Factura.Activo)
                 .AsQueryable();
 
             if (desde.HasValue) query = query.Where(l => l.Factura!.Fecha >= desde);
@@ -302,9 +314,10 @@ namespace TfgHosteleria.Api.Controllers
             [FromQuery] DateTime? desde,
             [FromQuery] DateTime? hasta)
         {
+            var negocioId = ObtenerNegocioId();
             var query = _contexto.Facturas
                 .Include(f => f.Proveedor)
-                .Where(f => f.Activo && f.Proveedor != null)
+                .Where(f => f.NegocioId == negocioId && f.Activo && f.Proveedor != null)
                 .AsQueryable();
 
             if (desde.HasValue) query = query.Where(f => f.Fecha >= desde);
@@ -356,6 +369,7 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerAlertasTendencia()
         {
+            var negocioId = ObtenerNegocioId();
             var ahora = DateTime.UtcNow;
             var inicioMesActual = new DateTime(ahora.Year, ahora.Month, 1, 0, 0, 0, DateTimeKind.Utc);
             var inicioMesAnterior = inicioMesActual.AddMonths(-1);
@@ -365,11 +379,11 @@ namespace TfgHosteleria.Api.Controllers
 
             // Comparar gasto total mes actual vs mes anterior
             var gastoMesActual = await _contexto.Facturas
-                .Where(f => f.Activo && f.Fecha >= inicioMesActual)
+                .Where(f => f.NegocioId == negocioId && f.Activo && f.Fecha >= inicioMesActual)
                 .SumAsync(f => (decimal?)f.Total) ?? 0;
 
             var gastoMesAnterior = await _contexto.Facturas
-                .Where(f => f.Activo && f.Fecha >= inicioMesAnterior && f.Fecha <= finMesAnterior)
+                .Where(f => f.NegocioId == negocioId && f.Activo && f.Fecha >= inicioMesAnterior && f.Fecha <= finMesAnterior)
                 .SumAsync(f => (decimal?)f.Total) ?? 0;
 
             if (gastoMesAnterior > 0)
@@ -394,13 +408,13 @@ namespace TfgHosteleria.Api.Controllers
             // Artículos con consumo creciente (más salidas este mes que el anterior)
             var salidasMesActual = await _contexto.MovimientosInventario
                 .Include(m => m.Articulo)
-                .Where(m => m.Tipo == "salida" && m.Fecha >= inicioMesActual)
+                .Where(m => m.NegocioId == negocioId && m.Tipo == "salida" && m.Fecha >= inicioMesActual)
                 .GroupBy(m => new { m.ArticuloId, m.Articulo!.Nombre })
                 .Select(g => new { g.Key.ArticuloId, g.Key.Nombre, Total = g.Sum(m => m.Cantidad) })
                 .ToListAsync();
 
             var salidasMesAnterior = await _contexto.MovimientosInventario
-                .Where(m => m.Tipo == "salida" && m.Fecha >= inicioMesAnterior && m.Fecha <= finMesAnterior)
+                .Where(m => m.NegocioId == negocioId && m.Tipo == "salida" && m.Fecha >= inicioMesAnterior && m.Fecha <= finMesAnterior)
                 .GroupBy(m => m.ArticuloId)
                 .Select(g => new { ArticuloId = g.Key, Total = g.Sum(m => m.Cantidad) })
                 .ToListAsync();
@@ -431,13 +445,13 @@ namespace TfgHosteleria.Api.Controllers
             // Proveedor con incremento anómalo de gasto
             var gastoProveedorActual = await _contexto.Facturas
                 .Include(f => f.Proveedor)
-                .Where(f => f.Activo && f.Fecha >= inicioMesActual && f.Proveedor != null)
+                .Where(f => f.NegocioId == negocioId && f.Activo && f.Fecha >= inicioMesActual && f.Proveedor != null)
                 .GroupBy(f => new { f.ProveedorId, f.Proveedor!.Nombre })
                 .Select(g => new { g.Key.ProveedorId, g.Key.Nombre, Total = g.Sum(f => f.Total) })
                 .ToListAsync();
 
             var gastoProveedorAnterior = await _contexto.Facturas
-                .Where(f => f.Activo && f.Fecha >= inicioMesAnterior && f.Fecha <= finMesAnterior)
+                .Where(f => f.NegocioId == negocioId && f.Activo && f.Fecha >= inicioMesAnterior && f.Fecha <= finMesAnterior)
                 .GroupBy(f => f.ProveedorId)
                 .Select(g => new { ProveedorId = g.Key, Total = g.Sum(f => f.Total) })
                 .ToListAsync();
@@ -486,12 +500,14 @@ namespace TfgHosteleria.Api.Controllers
             [FromQuery] DateTime? hasta,
             [FromQuery] int? articuloId)
         {
+            var negocioId = ObtenerNegocioId();
             var fechaDesde = desde ?? DateTime.UtcNow.AddMonths(-3);
             var fechaHasta = hasta ?? DateTime.UtcNow;
 
             var query = _contexto.MovimientosInventario
                 .Include(m => m.Articulo)
-                .Where(m => m.Tipo == "salida"
+                .Where(m => m.NegocioId == negocioId
+                         && m.Tipo == "salida"
                          && m.Fecha >= fechaDesde
                          && m.Fecha <= fechaHasta)
                 .AsQueryable();
@@ -540,8 +556,9 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerValoracionStock()
         {
+            var negocioId = ObtenerNegocioId();
             var articulos = await _contexto.Articulos
-                .Where(a => a.Activo)
+                .Where(a => a.NegocioId == negocioId && a.Activo)
                 .ToListAsync();
 
             var valoracion = articulos

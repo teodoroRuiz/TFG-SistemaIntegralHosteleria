@@ -19,6 +19,12 @@ namespace TfgHosteleria.Api.Controllers
             _contexto = contexto;
         }
 
+        private int? ObtenerNegocioId()
+        {
+            var valor = User.FindFirst("negocioId")?.Value;
+            return int.TryParse(valor, out var id) ? id : null;
+        }
+
         // GET api/turnos
         [HttpGet]
         public async Task<ActionResult> ObtenerTurnos(
@@ -26,8 +32,10 @@ namespace TfgHosteleria.Api.Controllers
             [FromQuery] DateTime? hasta,
             [FromQuery] int? empleadoId)
         {
+            var negocioId = ObtenerNegocioId();
             var query = _contexto.Turnos
                 .Include(t => t.Empleado)
+                .Where(t => t.NegocioId == negocioId)
                 .AsQueryable();
 
             if (desde.HasValue) query = query.Where(t => t.Fecha >= desde);
@@ -60,9 +68,10 @@ namespace TfgHosteleria.Api.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult> ObtenerTurnoPorId(int id)
         {
+            var negocioId = ObtenerNegocioId();
             var turno = await _contexto.Turnos
                 .Include(t => t.Empleado)
-                .FirstOrDefaultAsync(t => t.Id == id);
+                .FirstOrDefaultAsync(t => t.Id == id && t.NegocioId == negocioId);
 
             if (turno == null)
                 return NotFound(new { mensaje = "Turno no encontrado." });
@@ -78,15 +87,18 @@ namespace TfgHosteleria.Api.Controllers
             if (dto.HoraFin == dto.HoraInicio)
                 return BadRequest(new { mensaje = "La hora de fin debe ser posterior a la de inicio." });
 
+            var negocioId = ObtenerNegocioId();
+
             if (dto.EmpleadoId.HasValue)
             {
-                var empleadoExiste = await _contexto.Empleados.AnyAsync(e => e.Id == dto.EmpleadoId);
+                var empleadoExiste = await _contexto.Empleados.AnyAsync(e => e.Id == dto.EmpleadoId && e.NegocioId == negocioId);
                 if (!empleadoExiste)
                     return NotFound(new { mensaje = "El empleado no existe." });
 
                 // Validar conflicto de solapamiento
                 var conflicto = await _contexto.Turnos.AnyAsync(t =>
                     t.EmpleadoId == dto.EmpleadoId &&
+                    t.NegocioId == negocioId &&
                     t.Fecha.Date == dto.Fecha.Date &&
                     t.HoraInicio < dto.HoraFin &&
                     t.HoraFin > dto.HoraInicio);
@@ -102,7 +114,8 @@ namespace TfgHosteleria.Api.Controllers
                 HoraInicio = dto.HoraInicio,
                 HoraFin = dto.HoraFin,
                 Notas = dto.Notas,
-                FechaCreacion = DateTime.UtcNow
+                FechaCreacion = DateTime.UtcNow,
+                NegocioId = negocioId
             };
 
             _contexto.Turnos.Add(turno);
@@ -117,7 +130,9 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ActualizarTurno(int id, ActualizarTurnoDto dto)
         {
-            var turno = await _contexto.Turnos.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var turno = await _contexto.Turnos
+                .FirstOrDefaultAsync(t => t.Id == id && t.NegocioId == negocioId);
 
             if (turno == null)
                 return NotFound(new { mensaje = "Turno no encontrado." });
@@ -127,13 +142,14 @@ namespace TfgHosteleria.Api.Controllers
 
             if (dto.EmpleadoId.HasValue)
             {
-                var empleadoExiste = await _contexto.Empleados.AnyAsync(e => e.Id == dto.EmpleadoId);
+                var empleadoExiste = await _contexto.Empleados.AnyAsync(e => e.Id == dto.EmpleadoId && e.NegocioId == negocioId);
                 if (!empleadoExiste)
                     return NotFound(new { mensaje = "El empleado no existe." });
 
                 var conflicto = await _contexto.Turnos.AnyAsync(t =>
                     t.Id != id &&
                     t.EmpleadoId == dto.EmpleadoId &&
+                    t.NegocioId == negocioId &&
                     t.Fecha.Date == dto.Fecha.Date &&
                     t.HoraInicio < dto.HoraFin &&
                     t.HoraFin > dto.HoraInicio);
@@ -159,7 +175,9 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> EliminarTurno(int id)
         {
-            var turno = await _contexto.Turnos.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var turno = await _contexto.Turnos
+                .FirstOrDefaultAsync(t => t.Id == id && t.NegocioId == negocioId);
 
             if (turno == null)
                 return NotFound(new { mensaje = "Turno no encontrado." });
@@ -175,8 +193,9 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerTurnosSinAsignar()
         {
+            var negocioId = ObtenerNegocioId();
             var turnos = await _contexto.Turnos
-                .Where(t => t.EmpleadoId == null && t.Fecha >= DateTime.UtcNow.Date)
+                .Where(t => t.NegocioId == negocioId && t.EmpleadoId == null && t.Fecha >= DateTime.UtcNow.Date)
                 .OrderBy(t => t.Fecha)
                 .ToListAsync();
 

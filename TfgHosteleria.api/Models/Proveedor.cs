@@ -26,5 +26,6 @@ namespace TfgHosteleria.Api.Models
 
         [JsonIgnore]
         public ICollection<ArticuloProveedor> ArticulosProveedor { get; set; } = new List<ArticuloProveedor>();
+        public int? NegocioId { get; set; }
     }
 }

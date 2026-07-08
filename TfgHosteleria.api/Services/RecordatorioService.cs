@@ -55,6 +55,7 @@ namespace TfgHosteleria.Api.Services
             foreach (var evento in eventosProximos)
             {
                 var yaExiste = await contexto.Notificaciones.AnyAsync(n =>
+                    n.NegocioId == evento.NegocioId &&
                     n.Tipo == "recordatorio_evento" &&
                     n.EntidadTipo == "Evento" &&
                     n.EntidadId == evento.Id &&
@@ -66,7 +67,8 @@ namespace TfgHosteleria.Api.Services
                         Tipo = "recordatorio_evento",
                         Mensaje = $"Recordatorio: '{evento.Titulo}' empieza el {evento.FechaInicio:dd/MM/yyyy} a las {evento.FechaInicio:HH:mm}.",
                         EntidadTipo = "Evento",
-                        EntidadId = evento.Id
+                        EntidadId = evento.Id,
+                        NegocioId = evento.NegocioId
                     });
             }
 
@@ -82,6 +84,7 @@ namespace TfgHosteleria.Api.Services
             foreach (var tarea in tareasProximas)
             {
                 var yaExiste = await contexto.Notificaciones.AnyAsync(n =>
+                    n.NegocioId == tarea.NegocioId &&
                     n.Tipo == "recordatorio_tarea" &&
                     n.EntidadTipo == "Tarea" &&
                     n.EntidadId == tarea.Id &&
@@ -93,7 +96,8 @@ namespace TfgHosteleria.Api.Services
                         Tipo = "recordatorio_tarea",
                         Mensaje = $"Recordatorio: la tarea '{tarea.Titulo}' vence el {tarea.FechaLimite!.Value:dd/MM/yyyy HH:mm}.",
                         EntidadTipo = "Tarea",
-                        EntidadId = tarea.Id
+                        EntidadId = tarea.Id,
+                        NegocioId = tarea.NegocioId
                     });
             }
 

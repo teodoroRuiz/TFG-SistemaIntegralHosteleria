@@ -37,6 +37,10 @@ namespace TfgHosteleria.Api.Data
         // ── Chat interno ──────────────────────────────────────────────────
         public DbSet<MensajeChat> MensajesChat => Set<MensajeChat>();
 
+        // --Negocios
+        public DbSet<Negocio> Negocios => Set<Negocio>();
+        public DbSet<UsuarioNegocio> UsuariosNegocio => Set<UsuarioNegocio>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -123,6 +127,57 @@ namespace TfgHosteleria.Api.Data
                 .HasForeignKey(m => m.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<Negocio>()
+                .HasOne(n => n.Propietario)
+                .WithMany()
+                .HasForeignKey(n => n.PropietarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<UsuarioNegocio>()
+                .HasOne(un => un.User)
+                .WithMany()
+                .HasForeignKey(un => un.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<UsuarioNegocio>()
+                .HasOne(un => un.Negocio)
+                .WithMany()
+                .HasForeignKey(un => un.NegocioId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<UsuarioNegocio>()
+                .HasIndex(un => new { un.UserId, un.NegocioId })
+                .IsUnique();
+
+            // ── Multi-negocio: FK de NegocioId en las entidades de datos ──
+            modelBuilder.Entity<Articulo>()
+                .HasOne<Negocio>().WithMany().HasForeignKey(a => a.NegocioId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<MovimientoInventario>()
+                .HasOne<Negocio>().WithMany().HasForeignKey(m => m.NegocioId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Proveedor>()
+                .HasOne<Negocio>().WithMany().HasForeignKey(p => p.NegocioId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<ArticuloProveedor>()
+                .HasOne<Negocio>().WithMany().HasForeignKey(ap => ap.NegocioId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Factura>()
+                .HasOne<Negocio>().WithMany().HasForeignKey(f => f.NegocioId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<LineaFactura>()
+                .HasOne<Negocio>().WithMany().HasForeignKey(l => l.NegocioId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Empleado>()
+                .HasOne<Negocio>().WithMany().HasForeignKey(e => e.NegocioId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Turno>()
+                .HasOne<Negocio>().WithMany().HasForeignKey(t => t.NegocioId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<DisponibilidadEmpleado>()
+                .HasOne<Negocio>().WithMany().HasForeignKey(d => d.NegocioId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Evento>()
+                .HasOne<Negocio>().WithMany().HasForeignKey(e => e.NegocioId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Tarea>()
+                .HasOne<Negocio>().WithMany().HasForeignKey(t => t.NegocioId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Notificacion>()
+                .HasOne<Negocio>().WithMany().HasForeignKey(n => n.NegocioId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<RatingProveedor>()
+                .HasOne<Negocio>().WithMany().HasForeignKey(r => r.NegocioId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<MensajeChat>()
+                .HasOne<Negocio>().WithMany().HasForeignKey(m => m.NegocioId).OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

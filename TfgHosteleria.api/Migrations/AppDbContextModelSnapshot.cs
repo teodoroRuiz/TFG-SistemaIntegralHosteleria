@@ -45,6 +45,9 @@ namespace TfgHosteleria.api.Migrations
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("text");
@@ -60,6 +63,8 @@ namespace TfgHosteleria.api.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.ToTable("Articulos");
                 });
@@ -81,6 +86,9 @@ namespace TfgHosteleria.api.Migrations
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<decimal?>("PrecioCompra")
                         .HasColumnType("numeric");
 
@@ -93,6 +101,8 @@ namespace TfgHosteleria.api.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ArticuloId");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("ProveedorId");
 
@@ -122,9 +132,14 @@ namespace TfgHosteleria.api.Migrations
                     b.Property<TimeSpan>("HoraInicio")
                         .HasColumnType("interval");
 
+                    b.Property<int?>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("EmpleadoId");
+
+                    b.HasIndex("NegocioId");
 
                     b.ToTable("DisponibilidadesEmpleado");
                 });
@@ -156,6 +171,9 @@ namespace TfgHosteleria.api.Migrations
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("text");
@@ -167,6 +185,8 @@ namespace TfgHosteleria.api.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("UserId");
 
@@ -199,6 +219,9 @@ namespace TfgHosteleria.api.Migrations
                     b.Property<DateTime>("FechaInicio")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("ReglaRecurrencia")
                         .HasColumnType("text");
 
@@ -207,6 +230,8 @@ namespace TfgHosteleria.api.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.ToTable("Eventos");
                 });
@@ -249,6 +274,9 @@ namespace TfgHosteleria.api.Migrations
                     b.Property<DateTime?>("FechaVencimiento")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Numero")
                         .IsRequired()
                         .HasColumnType("text");
@@ -264,6 +292,8 @@ namespace TfgHosteleria.api.Migrations
                         .HasColumnType("numeric(18,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("ProveedorId");
 
@@ -291,6 +321,9 @@ namespace TfgHosteleria.api.Migrations
                     b.Property<int>("FacturaId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<decimal>("PrecioUnitario")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
@@ -305,7 +338,42 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasIndex("FacturaId");
 
+                    b.HasIndex("NegocioId");
+
                     b.ToTable("LineasFactura");
+                });
+
+            modelBuilder.Entity("TfgHosteleria.Api.Models.MensajeChat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("NegocioId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Texto")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("MensajesChat");
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.MovimientoInventario", b =>
@@ -328,6 +396,9 @@ namespace TfgHosteleria.api.Migrations
                     b.Property<string>("Motivo")
                         .HasColumnType("text");
 
+                    b.Property<int?>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Tipo")
                         .IsRequired()
                         .HasColumnType("text");
@@ -336,7 +407,43 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasIndex("ArticuloId");
 
+                    b.HasIndex("NegocioId");
+
                     b.ToTable("MovimientosInventario");
+                });
+
+            modelBuilder.Entity("TfgHosteleria.Api.Models.Negocio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Direccion")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("PropietarioId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Tipo")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PropietarioId");
+
+                    b.ToTable("Negocios");
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.Notificacion", b =>
@@ -363,11 +470,16 @@ namespace TfgHosteleria.api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Tipo")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.ToTable("Notificaciones");
                 });
@@ -395,6 +507,9 @@ namespace TfgHosteleria.api.Migrations
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("text");
@@ -407,10 +522,11 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("NegocioId");
+
                     b.ToTable("Proveedores");
                 });
 
-            // ── NUEVO: RatingProveedor ────────────────────────────────────────
             modelBuilder.Entity("TfgHosteleria.Api.Models.RatingProveedor", b =>
                 {
                     b.Property<int>("Id")
@@ -425,6 +541,9 @@ namespace TfgHosteleria.api.Migrations
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("ProveedorId")
                         .HasColumnType("integer");
 
@@ -432,6 +551,8 @@ namespace TfgHosteleria.api.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("ProveedorId");
 
@@ -465,6 +586,9 @@ namespace TfgHosteleria.api.Migrations
                     b.Property<DateTime?>("FechaLimite")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Titulo")
                         .IsRequired()
                         .HasColumnType("text");
@@ -472,6 +596,8 @@ namespace TfgHosteleria.api.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("EmpleadoId");
+
+                    b.HasIndex("NegocioId");
 
                     b.ToTable("Tareas");
                 });
@@ -502,12 +628,17 @@ namespace TfgHosteleria.api.Migrations
                     b.Property<TimeSpan>("HoraInicio")
                         .HasColumnType("interval");
 
+                    b.Property<int?>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Notas")
                         .HasColumnType("text");
 
                     b.HasKey("Id");
 
                     b.HasIndex("EmpleadoId");
+
+                    b.HasIndex("NegocioId");
 
                     b.ToTable("Turnos");
                 });
@@ -550,6 +681,41 @@ namespace TfgHosteleria.api.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("TfgHosteleria.Api.Models.UsuarioNegocio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FechaAsignacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
+
+                    b.HasIndex("UserId", "NegocioId")
+                        .IsUnique();
+
+                    b.ToTable("UsuariosNegocio");
+                });
+
+            modelBuilder.Entity("TfgHosteleria.Api.Models.Articulo", b =>
+                {
+                    b.HasOne("TfgHosteleria.Api.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
             modelBuilder.Entity("TfgHosteleria.Api.Models.ArticuloProveedor", b =>
                 {
                     b.HasOne("TfgHosteleria.Api.Models.Articulo", "Articulo")
@@ -557,6 +723,11 @@ namespace TfgHosteleria.api.Migrations
                         .HasForeignKey("ArticuloId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("TfgHosteleria.Api.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("TfgHosteleria.Api.Models.Proveedor", "Proveedor")
                         .WithMany("ArticulosProveedor")
@@ -577,11 +748,21 @@ namespace TfgHosteleria.api.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("TfgHosteleria.Api.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.Navigation("Empleado");
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.Empleado", b =>
                 {
+                    b.HasOne("TfgHosteleria.Api.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("TfgHosteleria.Api.Models.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -591,8 +772,21 @@ namespace TfgHosteleria.api.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("TfgHosteleria.Api.Models.Evento", b =>
+                {
+                    b.HasOne("TfgHosteleria.Api.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
             modelBuilder.Entity("TfgHosteleria.Api.Models.Factura", b =>
                 {
+                    b.HasOne("TfgHosteleria.Api.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("TfgHosteleria.Api.Models.Proveedor", "Proveedor")
                         .WithMany()
                         .HasForeignKey("ProveedorId")
@@ -614,9 +808,30 @@ namespace TfgHosteleria.api.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("TfgHosteleria.Api.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.Navigation("Articulo");
 
                     b.Navigation("Factura");
+                });
+
+            modelBuilder.Entity("TfgHosteleria.Api.Models.MensajeChat", b =>
+                {
+                    b.HasOne("TfgHosteleria.Api.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("TfgHosteleria.Api.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.MovimientoInventario", b =>
@@ -627,12 +842,48 @@ namespace TfgHosteleria.api.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("TfgHosteleria.Api.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.Navigation("Articulo");
                 });
 
-            // ── NUEVO: RatingProveedor FK ─────────────────────────────────────
+            modelBuilder.Entity("TfgHosteleria.Api.Models.Negocio", b =>
+                {
+                    b.HasOne("TfgHosteleria.Api.Models.User", "Propietario")
+                        .WithMany()
+                        .HasForeignKey("PropietarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Propietario");
+                });
+
+            modelBuilder.Entity("TfgHosteleria.Api.Models.Notificacion", b =>
+                {
+                    b.HasOne("TfgHosteleria.Api.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("TfgHosteleria.Api.Models.Proveedor", b =>
+                {
+                    b.HasOne("TfgHosteleria.Api.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
             modelBuilder.Entity("TfgHosteleria.Api.Models.RatingProveedor", b =>
                 {
+                    b.HasOne("TfgHosteleria.Api.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("TfgHosteleria.Api.Models.Proveedor", "Proveedor")
                         .WithMany()
                         .HasForeignKey("ProveedorId")
@@ -649,6 +900,11 @@ namespace TfgHosteleria.api.Migrations
                         .HasForeignKey("EmpleadoId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("TfgHosteleria.Api.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.Navigation("Empleado");
                 });
 
@@ -659,7 +915,31 @@ namespace TfgHosteleria.api.Migrations
                         .HasForeignKey("EmpleadoId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("TfgHosteleria.Api.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.Navigation("Empleado");
+                });
+
+            modelBuilder.Entity("TfgHosteleria.Api.Models.UsuarioNegocio", b =>
+                {
+                    b.HasOne("TfgHosteleria.Api.Models.Negocio", "Negocio")
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TfgHosteleria.Api.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Negocio");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.Articulo", b =>

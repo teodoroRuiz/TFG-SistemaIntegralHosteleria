@@ -18,11 +18,18 @@ namespace TfgHosteleria.Api.Controllers
             _contexto = contexto;
         }
 
+        private int? ObtenerNegocioId()
+        {
+            var valor = User.FindFirst("negocioId")?.Value;
+            return int.TryParse(valor, out var id) ? id : null;
+        }
+
         // GET api/notificaciones
         [HttpGet]
         public async Task<ActionResult> ObtenerNotificaciones([FromQuery] bool? soloNoLeidas)
         {
-            var query = _contexto.Notificaciones.AsQueryable();
+            var negocioId = ObtenerNegocioId();
+            var query = _contexto.Notificaciones.Where(n => n.NegocioId == negocioId).AsQueryable();
 
             if (soloNoLeidas == true)
                 query = query.Where(n => !n.Leida);
@@ -38,7 +45,9 @@ namespace TfgHosteleria.Api.Controllers
         [HttpPut("{id}/leer")]
         public async Task<ActionResult> MarcarComoLeida(int id)
         {
-            var notificacion = await _contexto.Notificaciones.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var notificacion = await _contexto.Notificaciones
+                .FirstOrDefaultAsync(n => n.Id == id && n.NegocioId == negocioId);
 
             if (notificacion == null)
                 return NotFound(new { mensaje = "Notificación no encontrada." });
@@ -53,8 +62,9 @@ namespace TfgHosteleria.Api.Controllers
         [HttpPut("leer-todas")]
         public async Task<ActionResult> MarcarTodasComoLeidas()
         {
+            var negocioId = ObtenerNegocioId();
             var pendientes = await _contexto.Notificaciones
-                .Where(n => !n.Leida)
+                .Where(n => n.NegocioId == negocioId && !n.Leida)
                 .ToListAsync();
 
             pendientes.ForEach(n => n.Leida = true);
@@ -68,7 +78,9 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> EliminarNotificacion(int id)
         {
-            var notificacion = await _contexto.Notificaciones.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var notificacion = await _contexto.Notificaciones
+                .FirstOrDefaultAsync(n => n.Id == id && n.NegocioId == negocioId);
 
             if (notificacion == null)
                 return NotFound(new { mensaje = "Notificación no encontrada." });
@@ -85,16 +97,18 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> GenerarAlertas()
         {
+            var negocioId = ObtenerNegocioId();
             var nuevas = new List<Notificacion>();
 
             // Stock bajo
             var articulosStockBajo = await _contexto.Articulos
-                .Where(a => a.Activo && a.StockActual <= a.StockMinimo)
+                .Where(a => a.NegocioId == negocioId && a.Activo && a.StockActual <= a.StockMinimo)
                 .ToListAsync();
 
             foreach (var articulo in articulosStockBajo)
             {
                 var yaExiste = await _contexto.Notificaciones.AnyAsync(n =>
+                    n.NegocioId == negocioId &&
                     n.Tipo == "stock_bajo" &&
                     n.EntidadTipo == "Articulo" &&
                     n.EntidadId == articulo.Id &&
@@ -106,14 +120,16 @@ namespace TfgHosteleria.Api.Controllers
                         Tipo = "stock_bajo",
                         Mensaje = $"Stock bajo: '{articulo.Nombre}' tiene {articulo.StockActual} {articulo.Unidad} (mínimo: {articulo.StockMinimo}).",
                         EntidadTipo = "Articulo",
-                        EntidadId = articulo.Id
+                        EntidadId = articulo.Id,
+                        NegocioId = negocioId
                     });
             }
 
             // Facturas próximas a vencer (7 días)
             var limite = DateTime.UtcNow.AddDays(7);
             var facturasProximas = await _contexto.Facturas
-                .Where(f => f.Estado == EstadosFactura.Pendiente
+                .Where(f => f.NegocioId == negocioId
+                         && f.Estado == EstadosFactura.Pendiente
                          && f.FechaVencimiento.HasValue
                          && f.FechaVencimiento <= limite
                          && f.FechaVencimiento >= DateTime.UtcNow)
@@ -122,6 +138,7 @@ namespace TfgHosteleria.Api.Controllers
             foreach (var factura in facturasProximas)
             {
                 var yaExiste = await _contexto.Notificaciones.AnyAsync(n =>
+                    n.NegocioId == negocioId &&
                     n.Tipo == "factura_vencimiento" &&
                     n.EntidadTipo == "Factura" &&
                     n.EntidadId == factura.Id &&
@@ -133,18 +150,20 @@ namespace TfgHosteleria.Api.Controllers
                         Tipo = "factura_vencimiento",
                         Mensaje = $"Factura '{factura.Numero}' vence el {factura.FechaVencimiento!.Value:dd/MM/yyyy} ({factura.Total:C}).",
                         EntidadTipo = "Factura",
-                        EntidadId = factura.Id
+                        EntidadId = factura.Id,
+                        NegocioId = negocioId
                     });
             }
 
             // Turnos sin asignar próximos
             var turnosSinAsignar = await _contexto.Turnos
-                .Where(t => t.EmpleadoId == null && t.Fecha >= DateTime.UtcNow.Date)
+                .Where(t => t.NegocioId == negocioId && t.EmpleadoId == null && t.Fecha >= DateTime.UtcNow.Date)
                 .ToListAsync();
 
             foreach (var turno in turnosSinAsignar)
             {
                 var yaExiste = await _contexto.Notificaciones.AnyAsync(n =>
+                    n.NegocioId == negocioId &&
                     n.Tipo == "turno_sin_asignar" &&
                     n.EntidadTipo == "Turno" &&
                     n.EntidadId == turno.Id &&
@@ -156,13 +175,15 @@ namespace TfgHosteleria.Api.Controllers
                         Tipo = "turno_sin_asignar",
                         Mensaje = $"Turno del {turno.Fecha:dd/MM/yyyy} ({turno.HoraInicio} - {turno.HoraFin}) sin empleado asignado.",
                         EntidadTipo = "Turno",
-                        EntidadId = turno.Id
+                        EntidadId = turno.Id,
+                        NegocioId = negocioId
                     });
             }
 
             // Tareas vencidas
             var tareasVencidas = await _contexto.Tareas
-                .Where(t => t.Activo
+                .Where(t => t.NegocioId == negocioId
+                         && t.Activo
                          && t.Estado != EstadosTarea.Completada
                          && t.FechaLimite.HasValue
                          && t.FechaLimite < DateTime.UtcNow)
@@ -171,6 +192,7 @@ namespace TfgHosteleria.Api.Controllers
             foreach (var tarea in tareasVencidas)
             {
                 var yaExiste = await _contexto.Notificaciones.AnyAsync(n =>
+                    n.NegocioId == negocioId &&
                     n.Tipo == "tarea_vencida" &&
                     n.EntidadTipo == "Tarea" &&
                     n.EntidadId == tarea.Id &&
@@ -182,7 +204,8 @@ namespace TfgHosteleria.Api.Controllers
                         Tipo = "tarea_vencida",
                         Mensaje = $"Tarea vencida: '{tarea.Titulo}' (límite: {tarea.FechaLimite!.Value:dd/MM/yyyy}).",
                         EntidadTipo = "Tarea",
-                        EntidadId = tarea.Id
+                        EntidadId = tarea.Id,
+                        NegocioId = negocioId
                     });
             }
 

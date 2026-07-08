@@ -1,9 +1,9 @@
-using TfgHosteleria.Api.Models;  
+using TfgHosteleria.Api.Models;
 
 namespace TfgHosteleria.Api.Services
 {
     public interface ITokenService
     {
-        string CreateToken(User user);
+        string CreateToken(User user, int? negocioId = null);
     }
 }

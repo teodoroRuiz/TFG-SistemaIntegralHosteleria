@@ -19,17 +19,24 @@ namespace TfgHosteleria.Api.Controllers
             _contexto = contexto;
         }
 
+        private int? ObtenerNegocioId()
+        {
+            var valor = User.FindFirst("negocioId")?.Value;
+            return int.TryParse(valor, out var id) ? id : null;
+        }
+
         // GET api/facturas/{facturaId}/lineas
         [HttpGet]
         public async Task<ActionResult> ObtenerLineas(int facturaId)
         {
-            var facturaExiste = await _contexto.Facturas.AnyAsync(f => f.Id == facturaId);
+            var negocioId = ObtenerNegocioId();
+            var facturaExiste = await _contexto.Facturas.AnyAsync(f => f.Id == facturaId && f.NegocioId == negocioId);
             if (!facturaExiste)
                 return NotFound(new { mensaje = "Factura no encontrada." });
 
             var lineas = await _contexto.LineasFactura
                 .Include(l => l.Articulo)
-                .Where(l => l.FacturaId == facturaId)
+                .Where(l => l.FacturaId == facturaId && l.NegocioId == negocioId)
                 .Select(l => new
                 {
                     l.Id,
@@ -51,13 +58,15 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> AgregarLinea(int facturaId, CrearLineaFacturaDto dto)
         {
-            var factura = await _contexto.Facturas.FindAsync(facturaId);
+            var negocioId = ObtenerNegocioId();
+            var factura = await _contexto.Facturas
+                .FirstOrDefaultAsync(f => f.Id == facturaId && f.NegocioId == negocioId);
             if (factura == null)
                 return NotFound(new { mensaje = "Factura no encontrada." });
 
             if (dto.ArticuloId.HasValue)
             {
-                var articuloExiste = await _contexto.Articulos.AnyAsync(a => a.Id == dto.ArticuloId);
+                var articuloExiste = await _contexto.Articulos.AnyAsync(a => a.Id == dto.ArticuloId && a.NegocioId == negocioId);
                 if (!articuloExiste)
                     return NotFound(new { mensaje = "El artículo no existe." });
             }
@@ -69,7 +78,8 @@ namespace TfgHosteleria.Api.Controllers
                 Descripcion = dto.Descripcion,
                 Cantidad = dto.Cantidad,
                 PrecioUnitario = dto.PrecioUnitario,
-                Subtotal = Math.Round(dto.Cantidad * dto.PrecioUnitario, 2)
+                Subtotal = Math.Round(dto.Cantidad * dto.PrecioUnitario, 2),
+                NegocioId = negocioId
             };
 
             _contexto.LineasFactura.Add(linea);
@@ -83,8 +93,9 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> EliminarLinea(int facturaId, int lineaId)
         {
+            var negocioId = ObtenerNegocioId();
             var linea = await _contexto.LineasFactura
-                .FirstOrDefaultAsync(l => l.Id == lineaId && l.FacturaId == facturaId);
+                .FirstOrDefaultAsync(l => l.Id == lineaId && l.FacturaId == facturaId && l.NegocioId == negocioId);
 
             if (linea == null)
                 return NotFound(new { mensaje = "Línea no encontrada." });

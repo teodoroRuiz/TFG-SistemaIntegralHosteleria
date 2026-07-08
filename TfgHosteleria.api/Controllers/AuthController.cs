@@ -86,7 +86,100 @@ namespace TfgHosteleria.Api.Controllers
                 return Unauthorized(new { message = "Usuario inactivo." });
             }
 
-            var token = _tokenService.CreateToken(user);
+            // ── LÓGICA MULTI-NEGOCIO ──────────────────────────────────────
+
+            if (user.Role == Roles.Propietario)
+            {
+                var negocios = await _context.Negocios
+                    .Where(n => n.PropietarioId == user.Id && n.Activo)
+                    .Select(n => new NegocioDto { Id = n.Id, Nombre = n.Nombre, Tipo = n.Tipo })
+                    .ToListAsync();
+
+                if (negocios.Count == 0)
+                {
+                    // Propietario sin negocios todavía: el frontend debe ofrecer crear uno.
+                    // Se genera un token "provisional" sin negocioId para poder llamar a /api/negocios.
+                    var tokenProvisional = _tokenService.CreateToken(user);
+
+                    return Ok(new AuthResponseDto
+                    {
+                        Token = tokenProvisional,
+                        Name = user.Name,
+                        Email = user.Email,
+                        Role = user.Role,
+                        Id = user.Id,
+                        Negocios = new List<NegocioDto>()
+                    });
+                }
+
+                if (negocios.Count == 1)
+                {
+                    var token = _tokenService.CreateToken(user, negocios[0].Id);
+                    return Ok(new AuthResponseDto
+                    {
+                        Token = token,
+                        Name = user.Name,
+                        Email = user.Email,
+                        Role = user.Role,
+                        Id = user.Id
+                    });
+                }
+
+                // Varios negocios: token provisional (sin negocioId) + lista para elegir
+                var tokenSeleccion = _tokenService.CreateToken(user);
+
+                return Ok(new AuthResponseDto
+                {
+                    Token = tokenSeleccion,
+                    Name = user.Name,
+                    Email = user.Email,
+                    Role = user.Role,
+                    Id = user.Id,
+                    Negocios = negocios
+                });
+            }
+            else
+            {
+                // Encargado / Empleado: tienen exactamente un negocio asignado en UsuariosNegocio
+                var asignacion = await _context.UsuariosNegocio
+                    .FirstOrDefaultAsync(un => un.UserId == user.Id);
+
+                int? negocioId = asignacion?.NegocioId;
+
+                var token = _tokenService.CreateToken(user, negocioId);
+
+                return Ok(new AuthResponseDto
+                {
+                    Token = token,
+                    Name = user.Name,
+                    Email = user.Email,
+                    Role = user.Role,
+                    Id = user.Id
+                });
+            }
+        }
+
+        [Authorize(Roles = Roles.Propietario)]
+        [HttpPost("seleccionar-negocio")]
+        public async Task<IActionResult> SeleccionarNegocio([FromBody] int negocioId)
+        {
+            var userId = ObtenerUserId();
+
+            var negocio = await _context.Negocios
+                .FirstOrDefaultAsync(n => n.Id == negocioId && n.PropietarioId == userId && n.Activo);
+
+            if (negocio == null)
+            {
+                return Forbid();
+            }
+
+            var user = await _context.Users.FindAsync(userId);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            var token = _tokenService.CreateToken(user, negocioId);
 
             return Ok(new AuthResponseDto
             {
@@ -96,6 +189,15 @@ namespace TfgHosteleria.Api.Controllers
                 Role = user.Role,
                 Id = user.Id
             });
+        }
+
+        private int ObtenerUserId()
+        {
+            var idStr =
+                User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value ??
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            return int.Parse(idStr!);
         }
 
         [Authorize]
@@ -149,7 +251,7 @@ namespace TfgHosteleria.Api.Controllers
             var emailExists = await _context.Users.AnyAsync(u => u.Email == dto.Email);
             if (emailExists)
                 return BadRequest(new { message = "El correo ya está registrado." });
- 
+
             var user = new User
             {
                 Name = $"{dto.Nombre} {dto.Apellidos}",
@@ -157,10 +259,10 @@ namespace TfgHosteleria.Api.Controllers
                 PasswordHash = _passwordService.HashPassword(dto.Password),
                 Role = dto.Role ?? Roles.Empleado
             };
- 
+
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
- 
+
             var empleado = new TfgHosteleria.Api.Models.Empleado
             {
                 UserId = user.Id,
@@ -172,10 +274,10 @@ namespace TfgHosteleria.Api.Controllers
                 FechaAlta = dto.FechaAlta ?? DateTime.UtcNow,
                 FechaCreacion = DateTime.UtcNow
             };
- 
+
             _context.Empleados.Add(empleado);
             await _context.SaveChangesAsync();
- 
+
             return Ok(new
             {
                 mensaje = "Empleado creado correctamente.",

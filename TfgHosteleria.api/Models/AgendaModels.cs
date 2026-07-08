@@ -22,6 +22,7 @@ namespace TfgHosteleria.Api.Models
         public bool Activo { get; set; } = true;
 
         public DateTime FechaCreacion { get; set; } = DateTime.UtcNow;
+        public int? NegocioId { get; set; }
     }
 
     public class Tarea
@@ -42,5 +43,6 @@ namespace TfgHosteleria.Api.Models
         public bool Activo { get; set; } = true;
 
         public DateTime FechaCreacion { get; set; } = DateTime.UtcNow;
+        public int? NegocioId { get; set; }
     }
 }

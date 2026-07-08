@@ -19,16 +19,23 @@ namespace TfgHosteleria.Api.Controllers
             _contexto = contexto;
         }
 
+        private int? ObtenerNegocioId()
+        {
+            var valor = User.FindFirst("negocioId")?.Value;
+            return int.TryParse(valor, out var id) ? id : null;
+        }
+
         // GET api/disponibilidad/empleado/{empleadoId}
         [HttpGet("empleado/{empleadoId}")]
         public async Task<ActionResult> ObtenerDisponibilidad(int empleadoId)
         {
-            var empleadoExiste = await _contexto.Empleados.AnyAsync(e => e.Id == empleadoId);
+            var negocioId = ObtenerNegocioId();
+            var empleadoExiste = await _contexto.Empleados.AnyAsync(e => e.Id == empleadoId && e.NegocioId == negocioId);
             if (!empleadoExiste)
                 return NotFound(new { mensaje = "Empleado no encontrado." });
 
             var disponibilidad = await _contexto.DisponibilidadesEmpleado
-                .Where(d => d.EmpleadoId == empleadoId)
+                .Where(d => d.EmpleadoId == empleadoId && d.NegocioId == negocioId)
                 .OrderBy(d => d.DiaSemana)
                 .ToListAsync();
 
@@ -39,7 +46,8 @@ namespace TfgHosteleria.Api.Controllers
         [HttpPost]
         public async Task<ActionResult> CrearDisponibilidad(CrearDisponibilidadDto dto)
         {
-            var empleadoExiste = await _contexto.Empleados.AnyAsync(e => e.Id == dto.EmpleadoId);
+            var negocioId = ObtenerNegocioId();
+            var empleadoExiste = await _contexto.Empleados.AnyAsync(e => e.Id == dto.EmpleadoId && e.NegocioId == negocioId);
             if (!empleadoExiste)
                 return NotFound(new { mensaje = "Empleado no encontrado." });
 
@@ -55,7 +63,8 @@ namespace TfgHosteleria.Api.Controllers
                 DiaSemana = dto.DiaSemana,
                 HoraInicio = dto.HoraInicio,
                 HoraFin = dto.HoraFin,
-                FechaCreacion = DateTime.UtcNow
+                FechaCreacion = DateTime.UtcNow,
+                NegocioId = negocioId
             };
 
             _contexto.DisponibilidadesEmpleado.Add(disponibilidad);
@@ -68,7 +77,9 @@ namespace TfgHosteleria.Api.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult> EliminarDisponibilidad(int id)
         {
-            var disponibilidad = await _contexto.DisponibilidadesEmpleado.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var disponibilidad = await _contexto.DisponibilidadesEmpleado
+                .FirstOrDefaultAsync(d => d.Id == id && d.NegocioId == negocioId);
 
             if (disponibilidad == null)
                 return NotFound(new { mensaje = "Disponibilidad no encontrada." });

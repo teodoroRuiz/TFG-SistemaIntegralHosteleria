@@ -37,5 +37,6 @@ namespace TfgHosteleria.Api.Models
 
         [JsonIgnore]
         public ICollection<LineaFactura> Lineas { get; set; } = new List<LineaFactura>();
+        public int? NegocioId { get; set; }
     }
 }

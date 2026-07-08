@@ -18,11 +18,19 @@ namespace TfgHosteleria.Api.Controllers
             _contexto = contexto;
         }
 
+        private int? ObtenerNegocioId()
+        {
+            var valor = User.FindFirst("negocioId")?.Value;
+            return int.TryParse(valor, out var id) ? id : null;
+        }
+
         [HttpGet]
         public async Task<ActionResult<IEnumerable<MovimientoInventario>>> ObtenerMovimientos()
         {
+            var negocioId = ObtenerNegocioId();
             var movimientos = await _contexto.MovimientosInventario
                 .Include(m => m.Articulo)
+                .Where(m => m.NegocioId == negocioId)
                 .OrderByDescending(m => m.Fecha)
                 .ToListAsync();
 
@@ -32,9 +40,10 @@ namespace TfgHosteleria.Api.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<MovimientoInventario>> ObtenerMovimientoPorId(int id)
         {
+            var negocioId = ObtenerNegocioId();
             var movimiento = await _contexto.MovimientosInventario
                 .Include(m => m.Articulo)
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .FirstOrDefaultAsync(m => m.Id == id && m.NegocioId == negocioId);
 
             if (movimiento == null)
             {
@@ -47,7 +56,9 @@ namespace TfgHosteleria.Api.Controllers
         [HttpPost]
         public async Task<ActionResult> CrearMovimiento(MovimientoInventario movimiento)
         {
-            var articulo = await _contexto.Articulos.FindAsync(movimiento.ArticuloId);
+            var negocioId = ObtenerNegocioId();
+            var articulo = await _contexto.Articulos
+                .FirstOrDefaultAsync(a => a.Id == movimiento.ArticuloId && a.NegocioId == negocioId);
 
             if (articulo == null)
             {
@@ -87,6 +98,7 @@ namespace TfgHosteleria.Api.Controllers
 
             movimiento.Tipo = tipoMovimiento;
             movimiento.Fecha = DateTime.UtcNow;
+            movimiento.NegocioId = negocioId;
 
             _contexto.MovimientosInventario.Add(movimiento);
             await _contexto.SaveChangesAsync();
@@ -101,7 +113,8 @@ namespace TfgHosteleria.Api.Controllers
         [HttpGet("articulo/{articuloId}")]
         public async Task<ActionResult<IEnumerable<MovimientoInventario>>> ObtenerMovimientosPorArticulo(int articuloId)
         {
-            var existeArticulo = await _contexto.Articulos.AnyAsync(a => a.Id == articuloId);
+            var negocioId = ObtenerNegocioId();
+            var existeArticulo = await _contexto.Articulos.AnyAsync(a => a.Id == articuloId && a.NegocioId == negocioId);
 
             if (!existeArticulo)
             {
@@ -109,7 +122,7 @@ namespace TfgHosteleria.Api.Controllers
             }
 
             var movimientos = await _contexto.MovimientosInventario
-                .Where(m => m.ArticuloId == articuloId)
+                .Where(m => m.ArticuloId == articuloId && m.NegocioId == negocioId)
                 .OrderByDescending(m => m.Fecha)
                 .ToListAsync();
 

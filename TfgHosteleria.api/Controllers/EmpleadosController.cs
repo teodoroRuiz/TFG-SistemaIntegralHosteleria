@@ -19,13 +19,21 @@ namespace TfgHosteleria.Api.Controllers
             _contexto = contexto;
         }
 
+        private int? ObtenerNegocioId()
+        {
+            var valor = User.FindFirst("negocioId")?.Value;
+            return int.TryParse(valor, out var id) ? id : null;
+        }
+
         // GET api/empleados
         [HttpGet]
         public async Task<ActionResult> ObtenerEmpleados()
         {
+            var negocioId = ObtenerNegocioId();
             // 1) Traer de BD sin calcular rutas de disco en SQL
             var empleados = await _contexto.Empleados
                 .Include(e => e.User)
+                .Where(e => e.NegocioId == negocioId)
                 .OrderBy(e => e.Apellidos)
                 .Select(e => new
                 {
@@ -82,9 +90,10 @@ namespace TfgHosteleria.Api.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult> ObtenerEmpleadoPorId(int id)
         {
+            var negocioId = ObtenerNegocioId();
             var empleado = await _contexto.Empleados
                 .Include(e => e.User)
-                .FirstOrDefaultAsync(e => e.Id == id);
+                .FirstOrDefaultAsync(e => e.Id == id && e.NegocioId == negocioId);
 
             if (empleado == null)
                 return NotFound(new { mensaje = "Empleado no encontrado." });
@@ -114,7 +123,8 @@ namespace TfgHosteleria.Api.Controllers
                 Email = dto.Email,
                 DNI = dto.DNI,
                 FechaAlta = dto.FechaAlta ?? DateTime.UtcNow,
-                FechaCreacion = DateTime.UtcNow
+                FechaCreacion = DateTime.UtcNow,
+                NegocioId = ObtenerNegocioId()
             };
 
             _contexto.Empleados.Add(empleado);
@@ -129,7 +139,9 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ActualizarEmpleado(int id, ActualizarEmpleadoDto dto)
         {
-            var empleado = await _contexto.Empleados.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var empleado = await _contexto.Empleados
+                .FirstOrDefaultAsync(e => e.Id == id && e.NegocioId == negocioId);
 
             if (empleado == null)
                 return NotFound(new { mensaje = "Empleado no encontrado." });
@@ -152,7 +164,9 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = Roles.Propietario)]
         public async Task<ActionResult> EliminarEmpleado(int id)
         {
-            var empleado = await _contexto.Empleados.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var empleado = await _contexto.Empleados
+                .FirstOrDefaultAsync(e => e.Id == id && e.NegocioId == negocioId);
 
             if (empleado == null)
                 return NotFound(new { mensaje = "Empleado no encontrado." });
@@ -164,11 +178,16 @@ namespace TfgHosteleria.Api.Controllers
         }
 
         // POST api/empleados/{id}/foto
+        [ApiExplorerSettings(IgnoreApi = true)]
         [HttpPost("{id}/foto")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
+        [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
+
         public async Task<ActionResult> SubirFoto(int id, [FromForm] IFormFile archivo)
         {
-            var empleado = await _contexto.Empleados.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var empleado = await _contexto.Empleados
+                .FirstOrDefaultAsync(e => e.Id == id && e.NegocioId == negocioId);
             if (empleado == null)
                 return NotFound(new { mensaje = "Empleado no encontrado." });
 

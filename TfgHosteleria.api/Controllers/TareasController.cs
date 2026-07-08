@@ -19,15 +19,22 @@ namespace TfgHosteleria.Api.Controllers
             _contexto = contexto;
         }
 
+        private int? ObtenerNegocioId()
+        {
+            var valor = User.FindFirst("negocioId")?.Value;
+            return int.TryParse(valor, out var id) ? id : null;
+        }
+
         // GET api/tareas
         [HttpGet]
         public async Task<ActionResult> ObtenerTareas(
             [FromQuery] string? estado,
             [FromQuery] int? empleadoId)
         {
+            var negocioId = ObtenerNegocioId();
             var query = _contexto.Tareas
                 .Include(t => t.Empleado)
-                .Where(t => t.Activo)
+                .Where(t => t.NegocioId == negocioId && t.Activo)
                 .AsQueryable();
 
             if (!string.IsNullOrEmpty(estado)) query = query.Where(t => t.Estado == estado);
@@ -57,9 +64,10 @@ namespace TfgHosteleria.Api.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult> ObtenerTareaPorId(int id)
         {
+            var negocioId = ObtenerNegocioId();
             var tarea = await _contexto.Tareas
                 .Include(t => t.Empleado)
-                .FirstOrDefaultAsync(t => t.Id == id);
+                .FirstOrDefaultAsync(t => t.Id == id && t.NegocioId == negocioId);
 
             if (tarea == null)
                 return NotFound(new { mensaje = "Tarea no encontrada." });
@@ -72,9 +80,11 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> CrearTarea(CrearTareaDto dto)
         {
+            var negocioId = ObtenerNegocioId();
+
             if (dto.EmpleadoId.HasValue)
             {
-                var empleadoExiste = await _contexto.Empleados.AnyAsync(e => e.Id == dto.EmpleadoId);
+                var empleadoExiste = await _contexto.Empleados.AnyAsync(e => e.Id == dto.EmpleadoId && e.NegocioId == negocioId);
                 if (!empleadoExiste)
                     return NotFound(new { mensaje = "El empleado no existe." });
             }
@@ -85,7 +95,8 @@ namespace TfgHosteleria.Api.Controllers
                 Descripcion = dto.Descripcion,
                 FechaLimite = dto.FechaLimite,
                 EmpleadoId = dto.EmpleadoId,
-                FechaCreacion = DateTime.UtcNow
+                FechaCreacion = DateTime.UtcNow,
+                NegocioId = negocioId
             };
 
             _contexto.Tareas.Add(tarea);
@@ -100,7 +111,9 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ActualizarTarea(int id, ActualizarTareaDto dto)
         {
-            var tarea = await _contexto.Tareas.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var tarea = await _contexto.Tareas
+                .FirstOrDefaultAsync(t => t.Id == id && t.NegocioId == negocioId);
 
             if (tarea == null)
                 return NotFound(new { mensaje = "Tarea no encontrada." });
@@ -111,7 +124,7 @@ namespace TfgHosteleria.Api.Controllers
 
             if (dto.EmpleadoId.HasValue)
             {
-                var empleadoExiste = await _contexto.Empleados.AnyAsync(e => e.Id == dto.EmpleadoId);
+                var empleadoExiste = await _contexto.Empleados.AnyAsync(e => e.Id == dto.EmpleadoId && e.NegocioId == negocioId);
                 if (!empleadoExiste)
                     return NotFound(new { mensaje = "El empleado no existe." });
             }
@@ -133,7 +146,9 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> EliminarTarea(int id)
         {
-            var tarea = await _contexto.Tareas.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var tarea = await _contexto.Tareas
+                .FirstOrDefaultAsync(t => t.Id == id && t.NegocioId == negocioId);
 
             if (tarea == null)
                 return NotFound(new { mensaje = "Tarea no encontrada." });

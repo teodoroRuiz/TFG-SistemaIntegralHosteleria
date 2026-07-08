@@ -19,13 +19,21 @@ namespace TfgHosteleria.Api.Controllers
             _contexto = contexto;
         }
 
+        private int? ObtenerNegocioId()
+        {
+            var valor = User.FindFirst("negocioId")?.Value;
+            return int.TryParse(valor, out var id) ? id : null;
+        }
+
         // GET api/facturas
         [HttpGet]
         public async Task<ActionResult> ObtenerFacturas()
         {
+            var negocioId = ObtenerNegocioId();
             var facturas = await _contexto.Facturas
                 .Include(f => f.Proveedor)
                 .Include(f => f.Lineas)
+                .Where(f => f.NegocioId == negocioId)
                 .OrderByDescending(f => f.Fecha)
                 .Select(f => new
                 {
@@ -54,11 +62,12 @@ namespace TfgHosteleria.Api.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult> ObtenerFacturaPorId(int id)
         {
+            var negocioId = ObtenerNegocioId();
             var factura = await _contexto.Facturas
                 .Include(f => f.Proveedor)
                 .Include(f => f.Lineas)
                     .ThenInclude(l => l.Articulo)
-                .Where(f => f.Id == id)
+                .Where(f => f.Id == id && f.NegocioId == negocioId)
                 .Select(f => new
                 {
                     f.Id,
@@ -98,13 +107,15 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> CrearFactura(CrearFacturaDto dto)
         {
-            var numeroExiste = await _contexto.Facturas.AnyAsync(f => f.Numero == dto.Numero);
+            var negocioId = ObtenerNegocioId();
+
+            var numeroExiste = await _contexto.Facturas.AnyAsync(f => f.Numero == dto.Numero && f.NegocioId == negocioId);
             if (numeroExiste)
                 return BadRequest(new { mensaje = "Ya existe una factura con ese número." });
 
             if (dto.ProveedorId.HasValue)
             {
-                var proveedorExiste = await _contexto.Proveedores.AnyAsync(p => p.Id == dto.ProveedorId);
+                var proveedorExiste = await _contexto.Proveedores.AnyAsync(p => p.Id == dto.ProveedorId && p.NegocioId == negocioId);
                 if (!proveedorExiste)
                     return NotFound(new { mensaje = "El proveedor no existe." });
             }
@@ -124,7 +135,8 @@ namespace TfgHosteleria.Api.Controllers
                 Total = total,
                 Concepto = dto.Concepto,
                 Estado = dto.Estado,
-                FechaCreacion = DateTime.UtcNow
+                FechaCreacion = DateTime.UtcNow,
+                NegocioId = negocioId
             };
 
             // Procesar líneas si las hay
@@ -132,7 +144,7 @@ namespace TfgHosteleria.Api.Controllers
             {
                 if (lineaDto.ArticuloId.HasValue)
                 {
-                    var articuloExiste = await _contexto.Articulos.AnyAsync(a => a.Id == lineaDto.ArticuloId);
+                    var articuloExiste = await _contexto.Articulos.AnyAsync(a => a.Id == lineaDto.ArticuloId && a.NegocioId == negocioId);
                     if (!articuloExiste)
                         return NotFound(new { mensaje = $"El artículo con id {lineaDto.ArticuloId} no existe." });
                 }
@@ -143,7 +155,8 @@ namespace TfgHosteleria.Api.Controllers
                     Descripcion = lineaDto.Descripcion,
                     Cantidad = lineaDto.Cantidad,
                     PrecioUnitario = lineaDto.PrecioUnitario,
-                    Subtotal = Math.Round(lineaDto.Cantidad * lineaDto.PrecioUnitario, 2)
+                    Subtotal = Math.Round(lineaDto.Cantidad * lineaDto.PrecioUnitario, 2),
+                    NegocioId = negocioId
                 });
             }
 
@@ -166,19 +179,21 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ActualizarFactura(int id, ActualizarFacturaDto dto)
         {
-            var factura = await _contexto.Facturas.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var factura = await _contexto.Facturas
+                .FirstOrDefaultAsync(f => f.Id == id && f.NegocioId == negocioId);
 
             if (factura == null)
                 return NotFound(new { mensaje = "Factura no encontrada." });
 
             var numeroExiste = await _contexto.Facturas
-                .AnyAsync(f => f.Numero == dto.Numero && f.Id != id);
+                .AnyAsync(f => f.Numero == dto.Numero && f.Id != id && f.NegocioId == negocioId);
             if (numeroExiste)
                 return BadRequest(new { mensaje = "Ya existe otra factura con ese número." });
 
             if (dto.ProveedorId.HasValue)
             {
-                var proveedorExiste = await _contexto.Proveedores.AnyAsync(p => p.Id == dto.ProveedorId);
+                var proveedorExiste = await _contexto.Proveedores.AnyAsync(p => p.Id == dto.ProveedorId && p.NegocioId == negocioId);
                 if (!proveedorExiste)
                     return NotFound(new { mensaje = "El proveedor no existe." });
             }
@@ -206,7 +221,9 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = Roles.Propietario)]
         public async Task<ActionResult> EliminarFactura(int id)
         {
-            var factura = await _contexto.Facturas.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var factura = await _contexto.Facturas
+                .FirstOrDefaultAsync(f => f.Id == id && f.NegocioId == negocioId);
 
             if (factura == null)
                 return NotFound(new { mensaje = "Factura no encontrada." });
@@ -221,11 +238,13 @@ namespace TfgHosteleria.Api.Controllers
         [HttpGet("proximas-vencer")]
         public async Task<ActionResult> ObtenerProximasVencer([FromQuery] int dias = 7)
         {
+            var negocioId = ObtenerNegocioId();
             var limite = DateTime.UtcNow.AddDays(dias);
 
             var facturas = await _contexto.Facturas
                 .Include(f => f.Proveedor)
-                .Where(f => f.Estado == EstadosFactura.Pendiente
+                .Where(f => f.NegocioId == negocioId
+                         && f.Estado == EstadosFactura.Pendiente
                          && f.FechaVencimiento.HasValue
                          && f.FechaVencimiento <= limite
                          && f.FechaVencimiento >= DateTime.UtcNow)
@@ -252,7 +271,8 @@ namespace TfgHosteleria.Api.Controllers
             [FromQuery] DateTime? desde,
             [FromQuery] DateTime? hasta)
         {
-            var query = _contexto.Facturas.Where(f => f.Activo);
+            var negocioId = ObtenerNegocioId();
+            var query = _contexto.Facturas.Where(f => f.NegocioId == negocioId && f.Activo);
 
             if (desde.HasValue) query = query.Where(f => f.Fecha >= desde);
             if (hasta.HasValue) query = query.Where(f => f.Fecha <= hasta);
@@ -286,9 +306,10 @@ namespace TfgHosteleria.Api.Controllers
             [FromQuery] DateTime? desde,
             [FromQuery] DateTime? hasta)
         {
+            var negocioId = ObtenerNegocioId();
             var query = _contexto.Facturas
                 .Include(f => f.Proveedor)
-                .Where(f => f.Activo)
+                .Where(f => f.NegocioId == negocioId && f.Activo)
                 .AsQueryable();
 
             if (desde.HasValue) query = query.Where(f => f.Fecha >= desde);
@@ -328,11 +349,14 @@ namespace TfgHosteleria.Api.Controllers
 
         // CU15 — Adjuntar documento a una factura (PDF o imagen)
         // POST api/facturas/{id}/documento
+        [ApiExplorerSettings(IgnoreApi = true)]
         [HttpPost("{id}/documento")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> SubirDocumento(int id, [FromForm] IFormFile archivo)
         {
-            var factura = await _contexto.Facturas.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var factura = await _contexto.Facturas
+                .FirstOrDefaultAsync(f => f.Id == id && f.NegocioId == negocioId);
 
             if (factura == null)
                 return NotFound(new { mensaje = "Factura no encontrada." });

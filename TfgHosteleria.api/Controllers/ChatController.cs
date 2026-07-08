@@ -19,13 +19,20 @@ namespace TfgHosteleria.Api.Controllers
             _contexto = contexto;
         }
 
+        private int? ObtenerNegocioId()
+        {
+            var valor = User.FindFirst("negocioId")?.Value;
+            return int.TryParse(valor, out var id) ? id : null;
+        }
+
         // GET api/chat?desde=2024-01-01T00:00:00Z
         [HttpGet]
         public async Task<ActionResult> ObtenerMensajes([FromQuery] DateTime? desde)
         {
+            var negocioId = ObtenerNegocioId();
             var query = _contexto.MensajesChat
                 .Include(m => m.User)
-                .Where(m => m.Activo);
+                .Where(m => m.NegocioId == negocioId && m.Activo);
 
             if (desde.HasValue)
                 query = query.Where(m => m.FechaCreacion > desde.Value);
@@ -67,7 +74,8 @@ namespace TfgHosteleria.Api.Controllers
                 UserId = userId,
                 Texto = dto.Texto.Trim(),
                 FechaCreacion = DateTime.UtcNow,
-                Activo = true
+                Activo = true,
+                NegocioId = ObtenerNegocioId()
             };
 
             _contexto.MensajesChat.Add(mensaje);
@@ -91,7 +99,9 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = "Propietario")]
         public async Task<ActionResult> EliminarMensaje(int id)
         {
-            var msg = await _contexto.MensajesChat.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var msg = await _contexto.MensajesChat
+                .FirstOrDefaultAsync(m => m.Id == id && m.NegocioId == negocioId);
             if (msg == null)
                 return NotFound(new { mensaje = "Mensaje no encontrado." });
 

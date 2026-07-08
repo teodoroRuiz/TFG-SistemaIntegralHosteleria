@@ -19,13 +19,20 @@ namespace TfgHosteleria.Api.Controllers
             _contexto = contexto;
         }
 
+        private int? ObtenerNegocioId()
+        {
+            var valor = User.FindFirst("negocioId")?.Value;
+            return int.TryParse(valor, out var id) ? id : null;
+        }
+
         // GET api/eventos
         [HttpGet]
         public async Task<ActionResult> ObtenerEventos(
             [FromQuery] DateTime? desde,
             [FromQuery] DateTime? hasta)
         {
-            var query = _contexto.Eventos.Where(e => e.Activo).AsQueryable();
+            var negocioId = ObtenerNegocioId();
+            var query = _contexto.Eventos.Where(e => e.NegocioId == negocioId && e.Activo).AsQueryable();
 
             if (desde.HasValue) query = query.Where(e => e.FechaInicio >= desde);
             if (hasta.HasValue) query = query.Where(e => e.FechaFin <= hasta);
@@ -41,7 +48,9 @@ namespace TfgHosteleria.Api.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult> ObtenerEventoPorId(int id)
         {
-            var evento = await _contexto.Eventos.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var evento = await _contexto.Eventos
+                .FirstOrDefaultAsync(e => e.Id == id && e.NegocioId == negocioId);
 
             if (evento == null)
                 return NotFound(new { mensaje = "Evento no encontrado." });
@@ -68,7 +77,8 @@ namespace TfgHosteleria.Api.Controllers
                 FechaFin = dto.FechaFin,
                 EsRecurrente = dto.EsRecurrente,
                 ReglaRecurrencia = dto.EsRecurrente ? dto.ReglaRecurrencia : null,
-                FechaCreacion = DateTime.UtcNow
+                FechaCreacion = DateTime.UtcNow,
+                NegocioId = ObtenerNegocioId()
             };
 
             _contexto.Eventos.Add(evento);
@@ -83,7 +93,9 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ActualizarEvento(int id, ActualizarEventoDto dto)
         {
-            var evento = await _contexto.Eventos.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var evento = await _contexto.Eventos
+                .FirstOrDefaultAsync(e => e.Id == id && e.NegocioId == negocioId);
 
             if (evento == null)
                 return NotFound(new { mensaje = "Evento no encontrado." });
@@ -109,7 +121,9 @@ namespace TfgHosteleria.Api.Controllers
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> EliminarEvento(int id)
         {
-            var evento = await _contexto.Eventos.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var evento = await _contexto.Eventos
+                .FirstOrDefaultAsync(e => e.Id == id && e.NegocioId == negocioId);
 
             if (evento == null)
                 return NotFound(new { mensaje = "Evento no encontrado." });

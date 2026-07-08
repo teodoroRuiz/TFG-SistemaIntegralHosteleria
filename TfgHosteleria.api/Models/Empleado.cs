@@ -32,5 +32,6 @@ namespace TfgHosteleria.Api.Models
 
         [JsonIgnore]
         public ICollection<DisponibilidadEmpleado> Disponibilidades { get; set; } = new List<DisponibilidadEmpleado>();
+        public int? NegocioId { get; set; }
     }
 }

@@ -20,5 +20,6 @@ namespace TfgHosteleria.Api.Models
         public bool Confirmado { get; set; } = false;
 
         public DateTime FechaCreacion { get; set; } = DateTime.UtcNow;
+        public int? NegocioId { get; set; }
     }
 }

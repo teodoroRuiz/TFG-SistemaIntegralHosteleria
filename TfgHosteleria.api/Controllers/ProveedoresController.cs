@@ -19,10 +19,18 @@ namespace TfgHosteleria.Api.Controllers
             _contexto = contexto;
         }
 
+        private int? ObtenerNegocioId()
+        {
+            var valor = User.FindFirst("negocioId")?.Value;
+            return int.TryParse(valor, out var id) ? id : null;
+        }
+
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Proveedor>>> ObtenerProveedores()
         {
+            var negocioId = ObtenerNegocioId();
             var proveedores = await _contexto.Proveedores
+                .Where(p => p.NegocioId == negocioId)
                 .OrderBy(p => p.Nombre)
                 .ToListAsync();
 
@@ -32,7 +40,9 @@ namespace TfgHosteleria.Api.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<Proveedor>> ObtenerProveedorPorId(int id)
         {
-            var proveedor = await _contexto.Proveedores.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var proveedor = await _contexto.Proveedores
+                .FirstOrDefaultAsync(p => p.Id == id && p.NegocioId == negocioId);
 
             if (proveedor == null)
             {
@@ -46,6 +56,7 @@ namespace TfgHosteleria.Api.Controllers
         public async Task<ActionResult<Proveedor>> CrearProveedor(Proveedor proveedor)
         {
             proveedor.FechaCreacion = DateTime.UtcNow;
+            proveedor.NegocioId = ObtenerNegocioId();
 
             _contexto.Proveedores.Add(proveedor);
             await _contexto.SaveChangesAsync();
@@ -60,7 +71,9 @@ namespace TfgHosteleria.Api.Controllers
         [HttpPut("{id}")]
         public async Task<ActionResult> ActualizarProveedor(int id, Proveedor proveedorActualizado)
         {
-            var proveedor = await _contexto.Proveedores.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var proveedor = await _contexto.Proveedores
+                .FirstOrDefaultAsync(p => p.Id == id && p.NegocioId == negocioId);
 
             if (proveedor == null)
             {
@@ -83,7 +96,9 @@ namespace TfgHosteleria.Api.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult> EliminarProveedor(int id)
         {
-            var proveedor = await _contexto.Proveedores.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var proveedor = await _contexto.Proveedores
+                .FirstOrDefaultAsync(p => p.Id == id && p.NegocioId == negocioId);
 
             if (proveedor == null)
             {
@@ -106,7 +121,9 @@ namespace TfgHosteleria.Api.Controllers
         [HttpGet("{id}/historial-compras")]
         public async Task<ActionResult> ObtenerHistorialCompras(int id)
         {
-            var proveedor = await _contexto.Proveedores.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var proveedor = await _contexto.Proveedores
+                .FirstOrDefaultAsync(p => p.Id == id && p.NegocioId == negocioId);
 
             if (proveedor == null)
                 return NotFound(new { mensaje = "Proveedor no encontrado." });
@@ -114,7 +131,7 @@ namespace TfgHosteleria.Api.Controllers
             var facturas = await _contexto.Facturas
                 .Include(f => f.Lineas)
                     .ThenInclude(l => l.Articulo)
-                .Where(f => f.ProveedorId == id && f.Activo)
+                .Where(f => f.ProveedorId == id && f.NegocioId == negocioId && f.Activo)
                 .OrderByDescending(f => f.Fecha)
                 .Select(f => new
                 {
@@ -136,13 +153,13 @@ namespace TfgHosteleria.Api.Controllers
                 .ToListAsync();
 
             var articulosIds = await _contexto.ArticulosProveedor
-                .Where(ap => ap.ProveedorId == id)
+                .Where(ap => ap.ProveedorId == id && ap.NegocioId == negocioId)
                 .Select(ap => ap.ArticuloId)
                 .ToListAsync();
 
             var movimientos = await _contexto.MovimientosInventario
                 .Include(m => m.Articulo)
-                .Where(m => articulosIds.Contains(m.ArticuloId) && m.Tipo == "entrada")
+                .Where(m => articulosIds.Contains(m.ArticuloId) && m.NegocioId == negocioId && m.Tipo == "entrada")
                 .OrderByDescending(m => m.Fecha)
                 .Select(m => new
                 {
@@ -171,7 +188,9 @@ namespace TfgHosteleria.Api.Controllers
         [HttpPost("{id}/ratings")]
         public async Task<ActionResult> AgregarRating(int id, CrearRatingDto dto)
         {
-            var proveedor = await _contexto.Proveedores.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var proveedor = await _contexto.Proveedores
+                .FirstOrDefaultAsync(p => p.Id == id && p.NegocioId == negocioId);
 
             if (proveedor == null)
                 return NotFound(new { mensaje = "Proveedor no encontrado." });
@@ -184,7 +203,8 @@ namespace TfgHosteleria.Api.Controllers
                 ProveedorId = id,
                 Puntuacion = dto.Puntuacion,
                 Comentario = dto.Comentario,
-                FechaCreacion = DateTime.UtcNow
+                FechaCreacion = DateTime.UtcNow,
+                NegocioId = negocioId
             };
 
             _contexto.RatingsProveedor.Add(rating);
@@ -198,13 +218,15 @@ namespace TfgHosteleria.Api.Controllers
         [HttpGet("{id}/ratings")]
         public async Task<ActionResult> ObtenerRatings(int id)
         {
-            var proveedor = await _contexto.Proveedores.FindAsync(id);
+            var negocioId = ObtenerNegocioId();
+            var proveedor = await _contexto.Proveedores
+                .FirstOrDefaultAsync(p => p.Id == id && p.NegocioId == negocioId);
 
             if (proveedor == null)
                 return NotFound(new { mensaje = "Proveedor no encontrado." });
 
             var ratings = await _contexto.RatingsProveedor
-                .Where(r => r.ProveedorId == id)
+                .Where(r => r.ProveedorId == id && r.NegocioId == negocioId)
                 .OrderByDescending(r => r.FechaCreacion)
                 .ToListAsync();
 
