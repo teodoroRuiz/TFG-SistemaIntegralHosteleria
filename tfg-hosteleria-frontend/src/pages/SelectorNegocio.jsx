@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { authService, negociosService } from '../services/api'
 
+const COLORES_NEGOCIO = ['#FAEEDA', '#E6F1FB', '#EAF3DE', '#FBEAF0', '#E1F5EE', '#EEEDFE']
+
 export default function SelectorNegocio({ data, onResuelto, onCancelar, textoCancelar = 'Cerrar sesión' }) {
   const [negocios, setNegocios] = useState(data.negocios || [])
   const [modo, setModo] = useState(negocios.length === 0 ? 'crear' : 'lista')
@@ -41,17 +43,17 @@ export default function SelectorNegocio({ data, onResuelto, onCancelar, textoCan
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAF7] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-[#2B211C] flex items-center justify-center px-4">
       <div className="w-full max-w-md">
 
         <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-[#C2714F] rounded-2xl mb-4">
-            <span className="text-white text-2xl">🏪</span>
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-[#E8935F] rounded-2xl mb-4">
+            <span className="text-[#2B211C] text-2xl">🏪</span>
           </div>
-          <h1 className="text-2xl font-semibold text-[#1C1917]">
+          <h1 className="text-2xl font-semibold text-[#FAF3EE]">
             {modo === 'crear' ? 'Crea tu negocio' : 'Elige un negocio'}
           </h1>
-          <p className="text-[#78716C] text-sm mt-1">
+          <p className="text-[#B8ACA3] text-sm mt-1">
             {modo === 'crear'
               ? 'Todavía no tienes ningún negocio dado de alta.'
               : 'Tienes varios negocios asociados a tu cuenta.'}
@@ -61,14 +63,19 @@ export default function SelectorNegocio({ data, onResuelto, onCancelar, textoCan
         <div className="bg-white rounded-2xl border border-[#E7E5E4] p-8 shadow-sm">
           {modo === 'lista' && (
             <div className="space-y-3">
-              {negocios.map((n) => (
+              {negocios.map((n, i) => (
                 <button
                   key={n.id}
                   onClick={() => entrarEnNegocio(n.id)}
                   disabled={loading}
                   className="w-full flex items-center gap-3 text-left px-4 py-3.5 rounded-xl border border-[#E7E5E4] hover:border-[#C2714F] hover:bg-[#FDF0EB] transition-colors disabled:opacity-60"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#FAEEDA] flex items-center justify-center text-lg shrink-0">🏪</div>
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0"
+                    style={{ backgroundColor: COLORES_NEGOCIO[i % COLORES_NEGOCIO.length] }}
+                  >
+                    🏪
+                  </div>
                   <div>
                     <p className="text-sm font-medium text-[#1C1917]">{n.nombre}</p>
                     {n.tipo && <p className="text-xs text-[#78716C] mt-0.5">{n.tipo}</p>}
@@ -162,7 +169,7 @@ export default function SelectorNegocio({ data, onResuelto, onCancelar, textoCan
 
         <button
           onClick={onCancelar}
-          className="w-full text-center text-xs text-[#A8A29E] hover:text-[#C2714F] transition-colors mt-6"
+          className="w-full text-center text-xs text-[#B8ACA3] hover:text-[#E8935F] transition-colors mt-6"
         >
           {textoCancelar}
         </button>
