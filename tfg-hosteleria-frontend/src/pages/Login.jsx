@@ -86,7 +86,7 @@ export default function Login({ onLogin, onNecesitaNegocio, onVolver }) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#C2714F] hover:bg-[#A85C3A] text-white font-medium py-2.5 rounded-xl transition-colors disabled:opacity-60 mt-2"
+              className="w-full bg-[#C2714F] hover:bg-[#A85C3A] text-white font-medium text-base py-3 rounded-xl transition-colors disabled:opacity-60 mt-2"
             >
               {loading ? 'Entrando...' : 'Entrar'}
             </button>

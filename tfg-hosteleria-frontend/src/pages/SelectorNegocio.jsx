@@ -66,10 +66,13 @@ export default function SelectorNegocio({ data, onResuelto, onCancelar, textoCan
                   key={n.id}
                   onClick={() => entrarEnNegocio(n.id)}
                   disabled={loading}
-                  className="w-full text-left px-4 py-3 rounded-xl border border-[#E7E5E4] hover:border-[#C2714F] hover:bg-[#FDF0EB] transition-colors disabled:opacity-60"
+                  className="w-full flex items-center gap-3 text-left px-4 py-3.5 rounded-xl border border-[#E7E5E4] hover:border-[#C2714F] hover:bg-[#FDF0EB] transition-colors disabled:opacity-60"
                 >
-                  <p className="text-sm font-medium text-[#1C1917]">{n.nombre}</p>
-                  {n.tipo && <p className="text-xs text-[#78716C] mt-0.5">{n.tipo}</p>}
+                  <div className="w-10 h-10 rounded-xl bg-[#FAEEDA] flex items-center justify-center text-lg shrink-0">🏪</div>
+                  <div>
+                    <p className="text-sm font-medium text-[#1C1917]">{n.nombre}</p>
+                    {n.tipo && <p className="text-xs text-[#78716C] mt-0.5">{n.tipo}</p>}
+                  </div>
                 </button>
               ))}
 
@@ -139,7 +142,7 @@ export default function SelectorNegocio({ data, onResuelto, onCancelar, textoCan
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-[#C2714F] hover:bg-[#A85C3A] text-white font-medium py-2.5 rounded-xl transition-colors disabled:opacity-60 mt-2"
+                className="w-full bg-[#C2714F] hover:bg-[#A85C3A] text-white font-medium text-base py-3 rounded-xl transition-colors disabled:opacity-60 mt-2"
               >
                 {loading ? 'Creando...' : 'Crear negocio y entrar'}
               </button>
