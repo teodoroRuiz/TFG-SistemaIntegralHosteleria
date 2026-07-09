@@ -171,8 +171,8 @@ export default function Estadisticas() {
   const formatNum = (v) => (v || 0).toLocaleString('es-ES')
 
   const severidadColor = {
-    advertencia: 'bg-amber-50 text-amber-700 border-amber-200',
-    info: 'bg-blue-50 text-blue-700 border-blue-200',
+    advertencia: 'bg-[#FAEEDA] text-[#854F0B] border-[#EF9F27]/30',
+    info: 'bg-[#E6F1FB] text-[#0C447C] border-[#4C9BE8]/30',
   }
 
   if (loading) return (
@@ -241,7 +241,10 @@ export default function Estadisticas() {
     <div className="space-y-5 max-w-6xl">
 
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <h2 className="text-xl font-semibold text-[#1C1917]">Estadísticas e informes</h2>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#EEEDFE] flex items-center justify-center text-xl shrink-0">📊</div>
+          <h2 className="text-2xl font-semibold text-[#1C1917]">Estadísticas e informes</h2>
+        </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-[#78716C]">Últimos</span>
           {[3, 6, 12].map(m => (
@@ -277,15 +280,15 @@ export default function Estadisticas() {
           {/* KPIs resumen */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {comparativoNormalizado.slice(-1).map((m, i) => (
-              <div key={i} className="bg-white rounded-2xl border border-[#E7E5E4] p-4 lg:col-span-2">
-                <p className="text-xs text-[#78716C] mb-1">Gasto mes actual ({m.nombreMes})</p>
-                <p className="text-3xl font-semibold text-[#1C1917]">{formatEur(m.gastoTotal)}</p>
+              <div key={i} className="bg-white rounded-2xl border border-[#E7E5E4] p-6 lg:col-span-2" style={{ borderLeft: '4px solid #C2714F' }}>
+                <p className="text-sm text-[#78716C] mb-1">Gasto mes actual ({m.nombreMes})</p>
+                <p className="text-4xl font-semibold text-[#1C1917]">{formatEur(m.gastoTotal)}</p>
                 <p className="text-xs text-[#A8A29E] mt-1">{m.numeroFacturas} facturas registradas</p>
               </div>
             ))}
-            <div className="bg-white rounded-2xl border border-[#E7E5E4] p-4 lg:col-span-2">
-              <p className="text-xs text-[#78716C] mb-1">Total periodo ({meses} meses)</p>
-              <p className="text-3xl font-semibold text-[#1C1917]">
+            <div className="bg-white rounded-2xl border border-[#E7E5E4] p-6 lg:col-span-2" style={{ borderLeft: '4px solid #A594F5' }}>
+              <p className="text-sm text-[#78716C] mb-1">Total periodo ({meses} meses)</p>
+              <p className="text-4xl font-semibold text-[#1C1917]">
                 {formatEur(comparativoNormalizado.reduce((s, m) => s + m.gastoTotal, 0))}
               </p>
               <p className="text-xs text-[#A8A29E] mt-1">
@@ -445,21 +448,21 @@ export default function Estadisticas() {
         <div className="space-y-5">
           {/* Valoración */}
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-            <div className="bg-white rounded-2xl border border-[#E7E5E4] p-4">
-              <p className="text-xs text-[#78716C] mb-1">Valor total del stock</p>
-              <p className="text-2xl font-semibold text-[#1C1917]">
+            <div className="bg-white rounded-2xl border border-[#E7E5E4] p-6" style={{ borderLeft: '4px solid #C2714F' }}>
+              <p className="text-sm text-[#78716C] mb-1">Valor total del stock</p>
+              <p className="text-3xl font-semibold text-[#1C1917]">
                 {formatEur(valoracionResumen.ValorTotalStock ?? valoracionResumen.valorTotalStock ?? 0)}
               </p>
             </div>
-            <div className="bg-white rounded-2xl border border-[#E7E5E4] p-4">
-              <p className="text-xs text-[#78716C] mb-1">Artículos con coste</p>
-              <p className="text-2xl font-semibold text-[#1C1917]">
+            <div className="bg-white rounded-2xl border border-[#E7E5E4] p-6" style={{ borderLeft: '4px solid #7AC142' }}>
+              <p className="text-sm text-[#78716C] mb-1">Artículos con coste</p>
+              <p className="text-3xl font-semibold text-[#1C1917]">
                 {valoracionResumen.ArticulosConCoste ?? valoracionResumen.articulosConCoste ?? 0}
               </p>
             </div>
-            <div className="bg-white rounded-2xl border border-[#E7E5E4] p-4">
-              <p className="text-xs text-[#78716C] mb-1">Sin coste definido</p>
-              <p className="text-2xl font-semibold text-amber-600">
+            <div className="bg-white rounded-2xl border border-[#E7E5E4] p-6" style={{ borderLeft: '4px solid #EF9F27' }}>
+              <p className="text-sm text-[#78716C] mb-1">Sin coste definido</p>
+              <p className="text-3xl font-semibold text-[#854F0B]">
                 {valoracionResumen.ArticulosSinCoste ?? valoracionResumen.articulosSinCoste ?? 0}
               </p>
             </div>
