@@ -9,14 +9,14 @@ import Personal from '../pages/Personal'
 import Proveedores from '../pages/Proveedores'
 
 const MENU = [
-  { key: 'dashboard',      label: 'Dashboard',       icon: '▦' },
-  { key: 'inventario',     label: 'Inventario',       icon: '📦' },
-  { key: 'proveedores',    label: 'Proveedores',      icon: '🏭' },
-  { key: 'facturas',       label: 'Facturas',         icon: '🧾' },
-  { key: 'estadisticas',   label: 'Estadísticas',     icon: '📊' },
-  { key: 'personal',       label: 'Personal',         icon: '👥' },
-  { key: 'agenda',         label: 'Agenda',           icon: '📅' },
-  { key: 'notificaciones', label: 'Notificaciones',   icon: '🔔' },
+  { key: 'dashboard',      label: 'Dashboard',       icon: '▦', color: '#E8935F' },
+  { key: 'inventario',     label: 'Inventario',       icon: '📦', color: '#EF9F27' },
+  { key: 'proveedores',    label: 'Proveedores',      icon: '🏭', color: '#4C9BE8' },
+  { key: 'facturas',       label: 'Facturas',         icon: '🧾', color: '#7AC142' },
+  { key: 'estadisticas',   label: 'Estadísticas',     icon: '📊', color: '#A594F5' },
+  { key: 'personal',       label: 'Personal',         icon: '👥', color: '#E86BA0' },
+  { key: 'agenda',         label: 'Agenda',           icon: '📅', color: '#3FC1A6' },
+  { key: 'notificaciones', label: 'Notificaciones',   icon: '🔔', color: '#EF6B65' },
 ]
 
 const PAGES = {
@@ -65,16 +65,16 @@ export default function Layout({ user, onLogout, onCambiarNegocio }) {
 
   return (
     <div className="min-h-screen bg-[#FAFAF7] flex">
-      <aside className={`${sidebarOpen ? 'w-56' : 'w-16'} bg-white border-r border-[#E7E5E4] flex flex-col transition-all duration-200 shrink-0`}>
-        <div className="flex items-center gap-3 px-4 py-5 border-b border-[#E7E5E4]">
-          <div className="w-8 h-8 bg-[#C2714F] rounded-lg flex items-center justify-center shrink-0">
-            <span className="text-white text-sm">🍽</span>
+      <aside className={`${sidebarOpen ? 'w-60' : 'w-[72px]'} bg-[#2B211C] flex flex-col transition-all duration-200 shrink-0`}>
+        <div className="flex items-center gap-3 px-4 py-5 border-b border-white/10">
+          <div className="w-10 h-10 bg-[#E8935F] rounded-xl flex items-center justify-center shrink-0">
+            <span className="text-[#2B211C] text-lg">🍽</span>
           </div>
           {sidebarOpen && (
-            <span className="font-semibold text-[#1C1917] text-sm truncate">GesHostelería</span>
+            <span className="font-semibold text-[#FAF3EE] text-base truncate">GesHostelería</span>
           )}
         </div>
-        <nav className="flex-1 py-4 space-y-1 px-2 overflow-y-auto">
+        <nav className="flex-1 py-4 space-y-1.5 px-3 overflow-y-auto">
           {MENU.map((item) => {
             const bloqueado = paginasBloqueadas.includes(item.key)
             const activo = activePage === item.key
@@ -83,29 +83,34 @@ export default function Layout({ user, onLogout, onCambiarNegocio }) {
                 key={item.key}
                 onClick={() => !bloqueado && setActivePage(item.key)}
                 title={bloqueado ? 'Sin acceso con tu rol' : item.label}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors
+                className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm transition-colors
                   ${bloqueado
-                    ? 'text-[#C8C4C0] cursor-not-allowed opacity-50'
+                    ? 'text-[#6B5F57] cursor-not-allowed opacity-60'
                     : activo
-                      ? 'bg-[#FDF0EB] text-[#C2714F] font-medium'
-                      : 'text-[#57534E] hover:bg-[#F5F5F4]'
+                      ? 'bg-white/10 text-[#FAF3EE] font-medium'
+                      : 'text-[#B8ACA3] hover:bg-white/5 hover:text-[#FAF3EE]'
                   }`}
               >
-                <span className={`text-base shrink-0 ${bloqueado ? 'grayscale' : ''}`}>{item.icon}</span>
+                <span
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-base shrink-0"
+                  style={{ backgroundColor: bloqueado ? 'transparent' : activo ? `${item.color}26` : 'transparent' }}
+                >
+                  <span className={bloqueado ? 'grayscale' : ''}>{item.icon}</span>
+                </span>
                 {sidebarOpen && (
                   <span className="truncate flex-1 text-left">{item.label}</span>
                 )}
                 {sidebarOpen && bloqueado && (
-                  <span className="text-xs text-[#C8C4C0]">🔒</span>
+                  <span className="text-xs text-[#6B5F57]">🔒</span>
                 )}
               </button>
             )
           })}
         </nav>
         {sidebarOpen && (
-          <div className="p-4 border-t border-[#E7E5E4]">
-            <div className="mb-2">
-              <p className="text-sm font-medium text-[#1C1917] truncate">{user.name}</p>
+          <div className="p-4 border-t border-white/10">
+            <div className="mb-3">
+              <p className="text-sm font-medium text-[#FAF3EE] truncate">{user.name}</p>
               <span className={`text-xs px-2 py-0.5 rounded-full ${roleInfo.color}`}>
                 {roleInfo.label}
               </span>
@@ -113,14 +118,14 @@ export default function Layout({ user, onLogout, onCambiarNegocio }) {
             {onCambiarNegocio && (
               <button
                 onClick={onCambiarNegocio}
-                className="w-full text-left text-xs text-[#A8A29E] hover:text-[#C2714F] transition-colors mt-1"
+                className="w-full text-left text-xs text-[#B8ACA3] hover:text-[#E8935F] transition-colors mt-1.5 py-1"
               >
                 Cambiar de negocio
               </button>
             )}
             <button
               onClick={onLogout}
-              className="w-full text-left text-xs text-[#A8A29E] hover:text-[#C2714F] transition-colors mt-1"
+              className="w-full text-left text-xs text-[#B8ACA3] hover:text-[#E8935F] transition-colors mt-1 py-1"
             >
               Cerrar sesión
             </button>
@@ -131,11 +136,11 @@ export default function Layout({ user, onLogout, onCambiarNegocio }) {
         <header className="bg-white border-b border-[#E7E5E4] px-6 py-4 flex items-center gap-4">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="text-[#78716C] hover:text-[#1C1917] transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-lg text-[#78716C] hover:bg-[#F5F5F4] hover:text-[#1C1917] transition-colors text-lg"
           >
             ☰
           </button>
-          <h1 className="text-base font-medium text-[#1C1917]">
+          <h1 className="text-lg font-semibold text-[#1C1917]">
             {MENU.find(m => m.key === activePage)?.label}
           </h1>
         </header>

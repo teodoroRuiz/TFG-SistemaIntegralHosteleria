@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react'
 import { estadisticasService, notificacionesService, tareasService } from '../services/api'
 
-function KpiCard({ label, value, sub, color, destino, onNavigate }) {
+const ESTADOS_KPI = {
+  ok:      { accent: '#7AC142', text: 'text-[#3B6D11]' },
+  warn:    { accent: '#EF9F27', text: 'text-[#854F0B]' },
+  danger:  { accent: '#E24B4A', text: 'text-[#A32D2D]' },
+  info:    { accent: '#4C9BE8', text: 'text-[#0C447C]' },
+  marca:   { accent: '#C2714F', text: 'text-[#1C1917]' },
+}
+
+function KpiCard({ label, value, sub, estado = 'marca', destino, onNavigate }) {
   const clickable = destino && onNavigate
+  const { accent, text } = ESTADOS_KPI[estado] || ESTADOS_KPI.marca
   return (
     <div
       onClick={clickable ? () => onNavigate(destino) : undefined}
-      className={`bg-white rounded-2xl border border-[#E7E5E4] p-5 flex flex-col justify-between
-        ${clickable ? 'cursor-pointer hover:border-[#C2714F] hover:shadow-sm transition-all group' : ''}`}
+      style={{ borderLeftColor: accent, borderLeftWidth: '4px' }}
+      className={`bg-white rounded-2xl border border-[#E7E5E4] p-6 flex flex-col justify-between
+        ${clickable ? 'cursor-pointer hover:shadow-sm transition-all group' : ''}`}
     >
       <div className="flex items-start justify-between mb-2">
         <p className="text-sm text-[#78716C]">{label}</p>
@@ -17,7 +27,7 @@ function KpiCard({ label, value, sub, color, destino, onNavigate }) {
           </span>
         )}
       </div>
-      <p className={`text-3xl font-semibold ${color || 'text-[#1C1917]'}`}>{value}</p>
+      <p className={`text-4xl font-semibold ${text}`}>{value}</p>
       {sub && <p className="text-xs text-[#A8A29E] mt-1">{sub}</p>}
     </div>
   )
@@ -331,13 +341,14 @@ export default function Dashboard({ user, onNavigate }) {
 
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-[#1C1917]">Bienvenido, {user.name} 👋</h2>
+          <h2 className="text-2xl font-semibold text-[#1C1917]">Bienvenido, {user.name} 👋</h2>
           <p className="text-sm text-[#78716C] mt-0.5 capitalize">Resumen de {mesActual}</p>
         </div>
         <button
           onClick={generarAlertas}
-          className="text-sm px-4 py-2 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors"
+          className="text-sm px-5 py-2.5 rounded-xl border border-[#E7E5E4] text-[#57534E] font-medium hover:bg-[#F5F5F4] hover:border-[#C2714F] transition-colors flex items-center gap-2"
         >
+          <span aria-hidden="true">↻</span>
           Actualizar alertas
         </button>
       </div>
@@ -348,7 +359,7 @@ export default function Dashboard({ user, onNavigate }) {
           label={`Gasto de ${mesActual}`}
           value={`${Gastos.GastosMes.toLocaleString('es-ES', { minimumFractionDigits: 2 })} €`}
           sub="Facturas registradas"
-          color="text-[#1C1917]"
+          estado="marca"
           destino="estadisticas"
           onNavigate={onNavigate}
         />
@@ -356,7 +367,7 @@ export default function Dashboard({ user, onNavigate }) {
           label="Facturas pendientes"
           value={Gastos.FacturasPendientes}
           sub={`${Gastos.ImportePendiente.toLocaleString('es-ES', { minimumFractionDigits: 2 })} € por pagar`}
-          color={Gastos.FacturasPendientes > 0 ? 'text-amber-600' : 'text-green-600'}
+          estado={Gastos.FacturasPendientes > 0 ? 'warn' : 'ok'}
           destino="facturas"
           onNavigate={onNavigate}
         />
@@ -364,7 +375,7 @@ export default function Dashboard({ user, onNavigate }) {
           label="Artículos stock bajo"
           value={Inventario.ArticulosStockBajo}
           sub="Por debajo del mínimo"
-          color={Inventario.ArticulosStockBajo > 0 ? 'text-red-600' : 'text-green-600'}
+          estado={Inventario.ArticulosStockBajo > 0 ? 'danger' : 'ok'}
           destino="inventario"
           onNavigate={onNavigate}
         />
@@ -372,7 +383,7 @@ export default function Dashboard({ user, onNavigate }) {
           label="Notificaciones"
           value={Alertas.NotificacionesPendientes}
           sub="Sin leer"
-          color={Alertas.NotificacionesPendientes > 0 ? 'text-[#C2714F]' : 'text-green-600'}
+          estado={Alertas.NotificacionesPendientes > 0 ? 'marca' : 'ok'}
           destino="notificaciones"
           onNavigate={onNavigate}
         />
@@ -384,7 +395,7 @@ export default function Dashboard({ user, onNavigate }) {
           label="Próximos vencimientos"
           value={Gastos.ProximosVencimientos}
           sub="En los próximos 7 días"
-          color={Gastos.ProximosVencimientos > 0 ? 'text-amber-600' : 'text-[#1C1917]'}
+          estado={Gastos.ProximosVencimientos > 0 ? 'warn' : 'ok'}
           destino="facturas"
           onNavigate={onNavigate}
         />
@@ -392,7 +403,7 @@ export default function Dashboard({ user, onNavigate }) {
           label="Turnos sin asignar"
           value={Personal.TurnosSinAsignar}
           sub="Próximos turnos"
-          color={Personal.TurnosSinAsignar > 0 ? 'text-blue-600' : 'text-green-600'}
+          estado={Personal.TurnosSinAsignar > 0 ? 'info' : 'ok'}
           destino="personal"
           onNavigate={onNavigate}
         />
@@ -400,7 +411,7 @@ export default function Dashboard({ user, onNavigate }) {
           label="Tareas vencidas"
           value={Personal.TareasVencidas}
           sub="Pendientes de completar"
-          color={Personal.TareasVencidas > 0 ? 'text-orange-600' : 'text-green-600'}
+          estado={Personal.TareasVencidas > 0 ? 'danger' : 'ok'}
           destino="agenda"
           onNavigate={onNavigate}
         />
