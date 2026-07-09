@@ -2,19 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import { chatService, notificacionesService } from '../services/api'
 
 const TIPO_CONFIG = {
-  stock_bajo:            { label: 'Stock bajo',        color: 'bg-red-50 text-red-700',    icono: '📦' },
-  factura_vencimiento:   { label: 'Factura',           color: 'bg-amber-50 text-amber-700', icono: '🧾' },
-  turno_sin_asignar:     { label: 'Turno',             color: 'bg-blue-50 text-blue-700',   icono: '👥' },
-  tarea_vencida:         { label: 'Tarea vencida',     color: 'bg-orange-50 text-orange-700', icono: '✅' },
-  recordatorio_evento:   { label: 'Evento',            color: 'bg-purple-50 text-purple-700', icono: '📅' },
-  recordatorio_tarea:    { label: 'Recordatorio',      color: 'bg-purple-50 text-purple-700', icono: '🔔' },
-  variacion_gasto:       { label: 'Gasto',             color: 'bg-amber-50 text-amber-700', icono: '📊' },
-  consumo_creciente:     { label: 'Consumo',           color: 'bg-orange-50 text-orange-700', icono: '📈' },
-  gasto_proveedor_anomalo: { label: 'Proveedor',       color: 'bg-red-50 text-red-700',    icono: '🏭' },
+  stock_bajo:            { label: 'Stock bajo',        color: 'bg-[#FCEBEB] text-[#A32D2D]', icono: '📦' },
+  factura_vencimiento:   { label: 'Factura',           color: 'bg-[#FAEEDA] text-[#854F0B]', icono: '🧾' },
+  turno_sin_asignar:     { label: 'Turno',             color: 'bg-[#E6F1FB] text-[#0C447C]', icono: '👥' },
+  tarea_vencida:         { label: 'Tarea vencida',     color: 'bg-[#FAEEDA] text-[#854F0B]', icono: '✅' },
+  recordatorio_evento:   { label: 'Evento',            color: 'bg-[#EEEDFE] text-[#3C3489]', icono: '📅' },
+  recordatorio_tarea:    { label: 'Recordatorio',      color: 'bg-[#EEEDFE] text-[#3C3489]', icono: '🔔' },
+  variacion_gasto:       { label: 'Gasto',             color: 'bg-[#FAEEDA] text-[#854F0B]', icono: '📊' },
+  consumo_creciente:     { label: 'Consumo',           color: 'bg-[#FAEEDA] text-[#854F0B]', icono: '📈' },
+  gasto_proveedor_anomalo: { label: 'Proveedor',       color: 'bg-[#FCEBEB] text-[#A32D2D]', icono: '🏭' },
 }
 
 const getTipoConfig = (tipo) =>
-  TIPO_CONFIG[tipo] || { label: tipo, color: 'bg-gray-100 text-gray-600', icono: '🔔' }
+  TIPO_CONFIG[tipo] || { label: tipo, color: 'bg-[#F5F5F4] text-[#78716C]', icono: '🔔' }
 
 export default function Notificaciones({ user }) {
   const esPropietario = user?.role === 'Propietario'
@@ -172,7 +172,8 @@ export default function Notificaciones({ user }) {
       {/* Cabecera con tabs */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
-          <h2 className="text-xl font-semibold text-[#1C1917]">Notificaciones</h2>
+          <div className="w-10 h-10 rounded-xl bg-[#FCEBEB] flex items-center justify-center text-xl shrink-0">🔔</div>
+          <h2 className="text-2xl font-semibold text-[#1C1917]">Notificaciones</h2>
           {noLeidas > 0 && (
             <span className="bg-[#C2714F] text-white text-xs font-medium px-2 py-0.5 rounded-full">
               {noLeidas} nuevas
@@ -183,7 +184,7 @@ export default function Notificaciones({ user }) {
           {noLeidas > 0 && (
             <button
               onClick={marcarTodasLeidas}
-              className="text-sm px-4 py-2 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors"
+              className="text-sm px-4 py-2.5 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors whitespace-nowrap"
             >
               Marcar todas leídas
             </button>
@@ -191,7 +192,7 @@ export default function Notificaciones({ user }) {
           <button
             onClick={generar}
             disabled={generando}
-            className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors disabled:opacity-60"
+            className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-colors disabled:opacity-60 whitespace-nowrap"
           >
             {generando ? 'Analizando...' : 'Generar alertas'}
           </button>
@@ -336,9 +337,9 @@ export default function Notificaciones({ user }) {
                   <div key={id} className={`flex gap-2 ${esPropio ? 'flex-row-reverse' : ''}`}>
                     {/* Avatar */}
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 ${
-                      rol === 'Propietario' ? 'bg-amber-100 text-amber-700' :
-                      rol === 'Encargado' ? 'bg-blue-100 text-blue-700' :
-                      'bg-green-100 text-green-700'
+                      rol === 'Propietario' ? 'bg-[#FAC775] text-[#633806]' :
+                      rol === 'Encargado' ? 'bg-[#85B7EB] text-[#042C53]' :
+                      'bg-[#97C459] text-[#173404]'
                     }`}>
                       {nombre.charAt(0).toUpperCase()}
                     </div>
@@ -347,9 +348,9 @@ export default function Notificaciones({ user }) {
                         <p className="text-xs text-[#78716C] px-1">
                           <span className="font-medium text-[#1C1917]">{nombre}</span>
                           <span className={`ml-1.5 text-xs px-1.5 py-0.5 rounded-full ${
-                            rol === 'Propietario' ? 'bg-amber-50 text-amber-700' :
-                            rol === 'Encargado' ? 'bg-blue-50 text-blue-700' :
-                            'bg-green-50 text-green-700'
+                            rol === 'Propietario' ? 'bg-[#FAEEDA] text-[#854F0B]' :
+                            rol === 'Encargado' ? 'bg-[#E6F1FB] text-[#0C447C]' :
+                            'bg-[#EAF3DE] text-[#3B6D11]'
                           }`}>{rol}</span>
                         </p>
                       )}
