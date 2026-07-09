@@ -17,9 +17,9 @@ function Modal({ titulo, onClose, children }) {
 
 const ESTADOS_TAREA = ['pendiente', 'en_progreso', 'completada']
 const estadoTareaColor = {
-  pendiente:   'bg-amber-50 text-amber-700',
-  en_progreso: 'bg-blue-50 text-blue-700',
-  completada:  'bg-green-50 text-green-700',
+  pendiente:   'bg-[#FAEEDA] text-[#854F0B]',
+  en_progreso: 'bg-[#E6F1FB] text-[#0C447C]',
+  completada:  'bg-[#EAF3DE] text-[#3B6D11]',
 }
 const estadoTareaLabel = { pendiente: 'Pendiente', en_progreso: 'En progreso', completada: 'Completada' }
 
@@ -340,7 +340,10 @@ export default function Agenda({ user }) {
 
   return (
     <div className="space-y-5 max-w-6xl">
-      <h2 className="text-xl font-semibold text-[#1C1917]">Agenda</h2>
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-[#E1F5EE] flex items-center justify-center text-xl shrink-0">📅</div>
+        <h2 className="text-2xl font-semibold text-[#1C1917]">Agenda</h2>
+      </div>
 
       {/* Tabs — ahora incluye Calendario */}
       <div className="flex gap-1 bg-[#F5F5F4] p-1 rounded-xl w-fit">
@@ -358,11 +361,11 @@ export default function Agenda({ user }) {
         <div className="space-y-4">
           <div className="flex gap-2 justify-end">
             {puedeGestionar && <button onClick={abrirCrearEvento}
-              className="text-sm px-4 py-2 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors">
+              className="text-sm px-4 py-2.5 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors whitespace-nowrap">
               + Evento
             </button>}
             <button onClick={abrirCrearTarea}
-              className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+              className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-colors whitespace-nowrap">
               + Tarea
             </button>
           </div>
@@ -375,7 +378,7 @@ export default function Agenda({ user }) {
         <div className="space-y-4">
           <div className="flex justify-end">
             {puedeGestionar && <button onClick={abrirCrearEvento}
-              className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+              className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-colors whitespace-nowrap">
               + Nuevo evento
             </button>}
           </div>
@@ -438,7 +441,7 @@ export default function Agenda({ user }) {
               ))}
             </div>
             <button onClick={abrirCrearTarea}
-              className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+              className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-colors whitespace-nowrap">
               + Nueva tarea
             </button>
           </div>
@@ -539,8 +542,8 @@ export default function Agenda({ user }) {
             )}
             {error && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-xl">{error}</p>}
             <div className="flex gap-3 pt-2">
-              <button onClick={() => setModalEvento(false)} className="flex-1 py-2 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
-              <button onClick={guardarEvento} disabled={guardando} className="flex-1 py-2 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
+              <button onClick={() => setModalEvento(false)} className="flex-1 py-2.5 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
+              <button onClick={guardarEvento} disabled={guardando} className="flex-1 py-2.5 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
                 {guardando ? 'Guardando...' : 'Guardar'}
               </button>
             </div>
@@ -600,8 +603,8 @@ export default function Agenda({ user }) {
             )}
             {error && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-xl">{error}</p>}
             <div className="flex gap-3 pt-2">
-              <button onClick={() => setModalTarea(false)} className="flex-1 py-2 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
-              <button onClick={guardarTarea} disabled={guardando} className="flex-1 py-2 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
+              <button onClick={() => setModalTarea(false)} className="flex-1 py-2.5 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
+              <button onClick={guardarTarea} disabled={guardando} className="flex-1 py-2.5 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
                 {guardando ? 'Guardando...' : 'Guardar'}
               </button>
             </div>
