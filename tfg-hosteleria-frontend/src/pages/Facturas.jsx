@@ -17,10 +17,10 @@ function Modal({ titulo, onClose, children, wide }) {
 
 const ESTADOS = ['pendiente', 'pagada', 'vencida']
 const estadoBadge = (estado) => ({
-  pendiente: 'bg-amber-50 text-amber-700',
-  pagada:    'bg-green-50 text-green-700',
-  vencida:   'bg-red-50 text-red-700',
-}[estado] || 'bg-gray-100 text-gray-600')
+  pendiente: 'bg-[#FAEEDA] text-[#854F0B]',
+  pagada:    'bg-[#EAF3DE] text-[#3B6D11]',
+  vencida:   'bg-[#FCEBEB] text-[#A32D2D]',
+}[estado] || 'bg-[#F5F5F4] text-[#78716C]')
 
 const facturaVacia = {
   numero: '', proveedorId: '', fecha: '', fechaVencimiento: '',
@@ -281,24 +281,27 @@ export default function Facturas({ user }) {
   return (
     <div className="space-y-5 max-w-6xl">
 
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-[#1C1917]">Facturas y gastos</h2>
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#EAF3DE] flex items-center justify-center text-xl shrink-0">🧾</div>
+          <h2 className="text-2xl font-semibold text-[#1C1917]">Facturas y gastos</h2>
+        </div>
         <div className="flex gap-2">
           {esPropietario && (
             <button onClick={abrirPdf}
-              className="text-sm px-4 py-2 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors">
+              className="text-sm px-4 py-2.5 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors whitespace-nowrap">
               📄 Descargar PDF
             </button>
           )}
           {esPropietario && (
             <button onClick={exportarCsv}
-              className="text-sm px-4 py-2 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors">
+              className="text-sm px-4 py-2.5 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors whitespace-nowrap">
               📊 Exportar CSV
             </button>
           )}
           {puedeGestionar && (
             <button onClick={abrirCrear}
-              className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+              className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-colors whitespace-nowrap">
               + Nueva factura
             </button>
           )}
@@ -307,19 +310,19 @@ export default function Facturas({ user }) {
 
       {/* Resumen */}
       <div className="grid grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-[#E7E5E4] p-4">
-          <p className="text-xs text-[#78716C] mb-1">Total facturas</p>
-          <p className="text-2xl font-semibold text-[#1C1917]">{facturas.length}</p>
+        <div className="bg-white rounded-2xl border border-[#E7E5E4] p-6" style={{ borderLeft: '4px solid #C2714F' }}>
+          <p className="text-sm text-[#78716C] mb-1">Total facturas</p>
+          <p className="text-4xl font-semibold text-[#1C1917]">{facturas.length}</p>
         </div>
-        <div className="bg-white rounded-2xl border border-[#E7E5E4] p-4">
-          <p className="text-xs text-[#78716C] mb-1">Pendientes de pago</p>
-          <p className="text-2xl font-semibold text-amber-600">
+        <div className="bg-white rounded-2xl border border-[#E7E5E4] p-6" style={{ borderLeft: '4px solid #EF9F27' }}>
+          <p className="text-sm text-[#78716C] mb-1">Pendientes de pago</p>
+          <p className="text-4xl font-semibold text-[#854F0B]">
             {facturas.filter(f => (f.estado ?? f.Estado) === 'pendiente').length}
           </p>
         </div>
-        <div className="bg-white rounded-2xl border border-[#E7E5E4] p-4">
-          <p className="text-xs text-[#78716C] mb-1">Importe pendiente</p>
-          <p className="text-2xl font-semibold text-[#1C1917]">
+        <div className="bg-white rounded-2xl border border-[#E7E5E4] p-6" style={{ borderLeft: '4px solid #7AC142' }}>
+          <p className="text-sm text-[#78716C] mb-1">Importe pendiente</p>
+          <p className="text-4xl font-semibold text-[#1C1917]">
             {totalPendiente.toLocaleString('es-ES', { minimumFractionDigits: 2 })} €
           </p>
         </div>
@@ -480,9 +483,9 @@ export default function Facturas({ user }) {
             )}
 
             <div className="flex gap-3 pt-2">
-              <button onClick={() => setModalPdf(false)} className="flex-1 py-2 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
+              <button onClick={() => setModalPdf(false)} className="flex-1 py-2.5 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
               <button onClick={descargarPdf}
-                className="flex-1 py-2 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium">
+                className="flex-1 py-2.5 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium">
                 📄 Generar PDF ({contarPdfFiltro(pdfFiltro)})
               </button>
             </div>
@@ -564,8 +567,8 @@ export default function Facturas({ user }) {
             )}
             {error && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-xl">{error}</p>}
             <div className="flex gap-3 pt-2">
-              <button onClick={() => setModalForm(false)} className="flex-1 py-2 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
-              <button onClick={guardar} disabled={guardando} className="flex-1 py-2 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
+              <button onClick={() => setModalForm(false)} className="flex-1 py-2.5 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
+              <button onClick={guardar} disabled={guardando} className="flex-1 py-2.5 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
                 {guardando ? 'Guardando...' : 'Guardar'}
               </button>
             </div>

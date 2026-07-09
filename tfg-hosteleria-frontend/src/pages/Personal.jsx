@@ -271,7 +271,10 @@ export default function Personal({ user }) {
 
   return (
     <div className="space-y-5 max-w-6xl">
-      <h2 className="text-xl font-semibold text-[#1C1917]">Personal</h2>
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-[#FBEAF0] flex items-center justify-center text-xl shrink-0">👥</div>
+        <h2 className="text-2xl font-semibold text-[#1C1917]">Personal</h2>
+      </div>
 
       {!esEmpleado && (
         <div className="flex gap-1 bg-[#F5F5F4] p-1 rounded-xl w-fit">
@@ -291,7 +294,7 @@ export default function Personal({ user }) {
           <div className="flex justify-end">
             {puedeGestionar && (
               <button onClick={abrirCrearEmpleado}
-                className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+                className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-colors whitespace-nowrap">
                 + Nuevo empleado
               </button>
             )}
@@ -326,10 +329,10 @@ export default function Personal({ user }) {
                       </div>
                       <div>
                         <p className="font-medium text-[#1C1917]">{nombre} {apellidos}</p>
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${
-                          rol === 'Propietario' ? 'bg-amber-50 text-amber-700' :
-                          rol === 'Encargado' ? 'bg-blue-50 text-blue-700' :
-                          'bg-green-50 text-green-700'
+                        <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${
+                          rol === 'Propietario' ? 'bg-[#FAEEDA] text-[#854F0B]' :
+                          rol === 'Encargado' ? 'bg-[#E6F1FB] text-[#0C447C]' :
+                          'bg-[#EAF3DE] text-[#3B6D11]'
                         }`}>
                           {rol || 'Empleado'}
                         </span>
@@ -374,7 +377,7 @@ export default function Personal({ user }) {
           <div className="flex justify-end">
             {puedeGestionar && (
               <button onClick={() => { setFormTurno(turnoVacio); setError(''); setModalTurno(true) }}
-                className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+                className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-colors whitespace-nowrap">
                 + Nuevo turno
               </button>
             )}
@@ -411,7 +414,7 @@ export default function Personal({ user }) {
                         </td>
                         <td className="px-5 py-3 text-[#A8A29E] text-xs">{t.notas ?? t.Notas ?? '—'}</td>
                         <td className="px-5 py-3 text-center">
-                          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${confirmado ? 'bg-green-50 text-green-700' : 'bg-[#F5F5F4] text-[#78716C]'}`}>
+                          <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${confirmado ? 'bg-[#EAF3DE] text-[#3B6D11]' : 'bg-[#F5F5F4] text-[#78716C]'}`}>
                             {confirmado ? 'Confirmado' : 'Pendiente'}
                           </span>
                         </td>
@@ -459,9 +462,9 @@ export default function Personal({ user }) {
             </div>
             {error && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-xl">{error}</p>}
             <div className="flex gap-3">
-              <button onClick={() => setModalFoto(false)} className="flex-1 py-2 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
+              <button onClick={() => setModalFoto(false)} className="flex-1 py-2.5 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
               <button onClick={guardarFoto} disabled={subiendoFoto || !fotoFile}
-                className="flex-1 py-2 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
+                className="flex-1 py-2.5 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
                 {subiendoFoto ? 'Subiendo...' : 'Guardar foto'}
               </button>
             </div>
@@ -525,8 +528,8 @@ export default function Personal({ user }) {
             </div>
             {error && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-xl">{error}</p>}
             <div className="flex gap-3 pt-2">
-              <button onClick={() => setModalEmpleado(false)} className="flex-1 py-2 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
-              <button onClick={guardarEmpleado} disabled={guardando} className="flex-1 py-2 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
+              <button onClick={() => setModalEmpleado(false)} className="flex-1 py-2.5 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
+              <button onClick={guardarEmpleado} disabled={guardando} className="flex-1 py-2.5 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
                 {guardando ? 'Guardando...' : 'Guardar'}
               </button>
             </div>
@@ -579,8 +582,8 @@ export default function Personal({ user }) {
             </div>
             {error && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-xl">{error}</p>}
             <div className="flex gap-3 pt-2">
-              <button onClick={() => setModalTurno(false)} className="flex-1 py-2 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
-              <button onClick={guardarTurno} disabled={guardando} className="flex-1 py-2 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
+              <button onClick={() => setModalTurno(false)} className="flex-1 py-2.5 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
+              <button onClick={guardarTurno} disabled={guardando} className="flex-1 py-2.5 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
                 {guardando ? 'Guardando...' : 'Crear turno'}
               </button>
             </div>
@@ -652,8 +655,8 @@ export default function Personal({ user }) {
             </div>
             {error && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-xl">{error}</p>}
             <div className="flex gap-3 pt-2">
-              <button onClick={() => setModalDisponibilidad(false)} className="flex-1 py-2 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
-              <button onClick={guardarDisponibilidad} disabled={guardando} className="flex-1 py-2 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
+              <button onClick={() => setModalDisponibilidad(false)} className="flex-1 py-2.5 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
+              <button onClick={guardarDisponibilidad} disabled={guardando} className="flex-1 py-2.5 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
                 {guardando ? 'Guardando...' : 'Guardar'}
               </button>
             </div>
