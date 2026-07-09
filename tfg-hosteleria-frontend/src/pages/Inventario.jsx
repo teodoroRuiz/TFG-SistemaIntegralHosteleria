@@ -17,13 +17,13 @@ const CATEGORIA_EMOJI = {
 
 function Badge({ children, color }) {
   const colores = {
-    verde: 'bg-green-50 text-green-700',
-    rojo:  'bg-red-50 text-red-700',
+    verde: 'bg-[#EAF3DE] text-[#3B6D11]',
+    rojo:  'bg-[#FCEBEB] text-[#A32D2D]',
     gris:  'bg-[#F5F5F4] text-[#78716C]',
-    amber: 'bg-amber-50 text-amber-700',
+    amber: 'bg-[#FAEEDA] text-[#854F0B]',
   }
   return (
-    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${colores[color] || colores.gris}`}>
+    <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${colores[color] || colores.gris}`}>
       {children}
     </span>
   )
@@ -328,7 +328,10 @@ export default function Inventario({ user }) {
     <div className="space-y-5 max-w-6xl">
 
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-[#1C1917]">Inventario</h2>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#FAEEDA] flex items-center justify-center text-xl shrink-0">📦</div>
+          <h2 className="text-2xl font-semibold text-[#1C1917]">Inventario</h2>
+        </div>
         <div className="flex items-center gap-2">
           {tabActiva === 'articulos' && (
             <>
@@ -350,17 +353,17 @@ export default function Inventario({ user }) {
               </div>
               <button
                 onClick={() => { setCestaError(''); setModalCesta(true) }}
-                className="relative text-sm font-medium px-4 py-2 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors"
+                className="relative text-sm font-medium px-4 py-2.5 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors whitespace-nowrap shrink-0"
               >
                 🛒 Cesta
                 {cesta.length > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-[#C2714F] text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-medium">
+                  <span className="absolute -top-2 -right-2 bg-[#C2714F] text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-medium">
                     {cesta.length}
                   </span>
                 )}
               </button>
               {puedeEditar && (
-                <button onClick={abrirCrear} className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+                <button onClick={abrirCrear} className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-colors whitespace-nowrap shrink-0">
                   + Nuevo artículo
                 </button>
               )}
@@ -369,7 +372,7 @@ export default function Inventario({ user }) {
           {tabActiva === 'historial' && (
             <button
               onClick={() => { setHistorial([]); cargarHistorial() }}
-              className="text-xs px-3 py-2 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors"
+              className="text-sm px-4 py-2.5 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors"
             >
               ↺ Actualizar
             </button>
@@ -805,8 +808,8 @@ export default function Inventario({ user }) {
 
             {error && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-xl">{error}</p>}
             <div className="flex gap-3 pt-2">
-              <button onClick={() => setModalForm(false)} className="flex-1 py-2 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
-              <button onClick={guardarArticulo} disabled={guardando} className="flex-1 py-2 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
+              <button onClick={() => setModalForm(false)} className="flex-1 py-2.5 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
+              <button onClick={guardarArticulo} disabled={guardando} className="flex-1 py-2.5 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
                 {guardando ? 'Guardando...' : 'Guardar'}
               </button>
             </div>
@@ -850,8 +853,8 @@ export default function Inventario({ user }) {
             </div>
             {error && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-xl">{error}</p>}
             <div className="flex gap-3 pt-2">
-              <button onClick={() => setModalMovimiento(false)} className="flex-1 py-2 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
-              <button onClick={guardarMovimiento} disabled={guardando} className="flex-1 py-2 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
+              <button onClick={() => setModalMovimiento(false)} className="flex-1 py-2.5 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
+              <button onClick={guardarMovimiento} disabled={guardando} className="flex-1 py-2.5 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
                 {guardando ? 'Registrando...' : 'Registrar'}
               </button>
             </div>
@@ -935,8 +938,8 @@ export default function Inventario({ user }) {
             </label>
             {error && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-xl">{error}</p>}
             <div className="flex gap-3 pt-2">
-              <button onClick={() => setModalAsociar(false)} className="flex-1 py-2 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
-              <button onClick={guardarAsociacion} disabled={guardando} className="flex-1 py-2 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
+              <button onClick={() => setModalAsociar(false)} className="flex-1 py-2.5 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
+              <button onClick={guardarAsociacion} disabled={guardando} className="flex-1 py-2.5 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
                 {guardando ? 'Asociando...' : 'Asociar'}
               </button>
             </div>
@@ -1006,9 +1009,9 @@ export default function Inventario({ user }) {
             )}
             {cestaError && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-xl">{cestaError}</p>}
             <div className="flex gap-3 pt-1">
-              <button onClick={() => setModalCesta(false)} className="flex-1 py-2 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
+              <button onClick={() => setModalCesta(false)} className="flex-1 py-2.5 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
               <button onClick={guardarCesta} disabled={guardandoCesta || cesta.length === 0}
-                className="flex-1 py-2 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
+                className="flex-1 py-2.5 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
                 {guardandoCesta ? 'Registrando...' : `Registrar ${cesta.length} movimiento${cesta.length !== 1 ? 's' : ''}`}
               </button>
             </div>

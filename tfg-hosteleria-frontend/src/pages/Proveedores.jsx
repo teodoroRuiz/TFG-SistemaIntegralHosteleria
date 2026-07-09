@@ -131,10 +131,13 @@ export default function Proveedores({ user }) {
     <div className="space-y-5 max-w-6xl">
 
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-[#1C1917]">Proveedores</h2>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#E6F1FB] flex items-center justify-center text-xl shrink-0">🏭</div>
+          <h2 className="text-2xl font-semibold text-[#1C1917]">Proveedores</h2>
+        </div>
         <button
           onClick={abrirCrear}
-          className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors"
+          className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-colors whitespace-nowrap shrink-0"
         >
           + Nuevo proveedor
         </button>
@@ -170,7 +173,7 @@ export default function Proveedores({ user }) {
                       <p className="font-medium text-[#1C1917]">{nombre}</p>
                       {cif && <p className="text-xs text-[#A8A29E]">CIF: {cif}</p>}
                     </div>
-                    <span className={`text-xs px-2 py-0.5 rounded-full ${activo ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                    <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${activo ? 'bg-[#EAF3DE] text-[#3B6D11]' : 'bg-[#F5F5F4] text-[#78716C]'}`}>
                       {activo ? 'Activo' : 'Inactivo'}
                     </span>
                   </div>
@@ -233,8 +236,8 @@ export default function Proveedores({ user }) {
             ))}
             {error && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-xl">{error}</p>}
             <div className="flex gap-3 pt-2">
-              <button onClick={() => setModalForm(false)} className="flex-1 py-2 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
-              <button onClick={guardar} disabled={guardando} className="flex-1 py-2 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
+              <button onClick={() => setModalForm(false)} className="flex-1 py-2.5 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
+              <button onClick={guardar} disabled={guardando} className="flex-1 py-2.5 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
                 {guardando ? 'Guardando...' : 'Guardar'}
               </button>
             </div>
