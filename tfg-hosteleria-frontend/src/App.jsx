@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react'
 import Layout from './components/Layout'
+import Landing from './pages/Landing'
 import Login from './pages/Login'
 import SelectorNegocio from './pages/SelectorNegocio'
+import { negociosService } from './services/api'
 
 export default function App() {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [mostrarLogin, setMostrarLogin] = useState(false)
   const [authPendienteNegocio, setAuthPendienteNegocio] = useState(null)
+  const [cambiandoNegocio, setCambiandoNegocio] = useState(false)
+  const [negociosParaCambio, setNegociosParaCambio] = useState([])
 
   useEffect(() => {
     const savedUser = localStorage.getItem('user')
@@ -21,6 +26,7 @@ export default function App() {
     localStorage.setItem('token', token)
     localStorage.setItem('user', JSON.stringify(userData))
     setAuthPendienteNegocio(null)
+    setMostrarLogin(false)
     setUser(userData)
   }
 
@@ -34,7 +40,22 @@ export default function App() {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     setAuthPendienteNegocio(null)
+    setMostrarLogin(false)
     setUser(null)
+  }
+
+  const handleAbrirCambioNegocio = async () => {
+    const negocios = await negociosService.misNegocios()
+    setNegociosParaCambio(negocios)
+    setCambiandoNegocio(true)
+  }
+
+  const handleCambioNegocioResuelto = (userData, token) => {
+    // Cambia el negocio activo sin cerrar sesión: recargamos para que todas
+    // las páginas vuelvan a pedir sus datos ya filtrados por el nuevo negocio.
+    localStorage.setItem('token', token)
+    localStorage.setItem('user', JSON.stringify(userData))
+    window.location.reload()
   }
 
   if (loading) {
@@ -56,8 +77,34 @@ export default function App() {
   }
 
   if (!user) {
-    return <Login onLogin={handleLogin} onNecesitaNegocio={handleNecesitaNegocio} />
+    if (!mostrarLogin) {
+      return <Landing onEntrar={() => setMostrarLogin(true)} />
+    }
+    return (
+      <Login
+        onLogin={handleLogin}
+        onNecesitaNegocio={handleNecesitaNegocio}
+        onVolver={() => setMostrarLogin(false)}
+      />
+    )
   }
 
-  return <Layout user={user} onLogout={handleLogout} />
+  if (cambiandoNegocio) {
+    return (
+      <SelectorNegocio
+        data={{ negocios: negociosParaCambio }}
+        onResuelto={handleCambioNegocioResuelto}
+        onCancelar={() => setCambiandoNegocio(false)}
+        textoCancelar="Volver"
+      />
+    )
+  }
+
+  return (
+    <Layout
+      user={user}
+      onLogout={handleLogout}
+      onCambiarNegocio={user.role === 'Propietario' ? handleAbrirCambioNegocio : undefined}
+    />
+  )
 }

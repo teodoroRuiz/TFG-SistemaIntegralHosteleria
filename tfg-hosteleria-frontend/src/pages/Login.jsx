@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { authService } from '../services/api'
 
-export default function Login({ onLogin, onNecesitaNegocio }) {
+export default function Login({ onLogin, onNecesitaNegocio, onVolver }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -93,7 +93,16 @@ export default function Login({ onLogin, onNecesitaNegocio }) {
           </form>
         </div>
 
-        <p className="text-center text-xs text-[#A8A29E] mt-6">
+        {onVolver && (
+          <button
+            onClick={onVolver}
+            className="w-full text-center text-sm text-[#78716C] hover:text-[#1C1917] transition-colors mt-6"
+          >
+            ← Volver
+          </button>
+        )}
+
+        <p className="text-center text-xs text-[#A8A29E] mt-4">
           TFG — Gestión Integral de Hostelería
         </p>
       </div>

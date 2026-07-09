@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { authService, negociosService } from '../services/api'
 
-export default function SelectorNegocio({ data, onResuelto, onCancelar }) {
+export default function SelectorNegocio({ data, onResuelto, onCancelar, textoCancelar = 'Cerrar sesión' }) {
   const [negocios, setNegocios] = useState(data.negocios || [])
   const [modo, setModo] = useState(negocios.length === 0 ? 'crear' : 'lista')
   const [nombre, setNombre] = useState('')
@@ -161,7 +161,7 @@ export default function SelectorNegocio({ data, onResuelto, onCancelar }) {
           onClick={onCancelar}
           className="w-full text-center text-xs text-[#A8A29E] hover:text-[#C2714F] transition-colors mt-6"
         >
-          Cerrar sesión
+          {textoCancelar}
         </button>
       </div>
     </div>

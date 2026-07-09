@@ -49,7 +49,7 @@ const MENU_BLOQUEADO_POR_ROL = {
   Empleado:    ['dashboard', 'inventario', 'proveedores', 'facturas', 'estadisticas'],
 }
 
-export default function Layout({ user, onLogout }) {
+export default function Layout({ user, onLogout, onCambiarNegocio }) {
   const paginasPermitidas = MENU_POR_ROL[user.role] || ['dashboard']
   const paginasBloqueadas = MENU_BLOQUEADO_POR_ROL[user.role] || []
 
@@ -110,6 +110,14 @@ export default function Layout({ user, onLogout }) {
                 {roleInfo.label}
               </span>
             </div>
+            {onCambiarNegocio && (
+              <button
+                onClick={onCambiarNegocio}
+                className="w-full text-left text-xs text-[#A8A29E] hover:text-[#C2714F] transition-colors mt-1"
+              >
+                Cambiar de negocio
+              </button>
+            )}
             <button
               onClick={onLogout}
               className="w-full text-left text-xs text-[#A8A29E] hover:text-[#C2714F] transition-colors mt-1"
