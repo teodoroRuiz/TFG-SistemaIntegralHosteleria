@@ -200,6 +200,12 @@ namespace TfgHosteleria.Api.Controllers
             return int.Parse(idStr!);
         }
 
+        private int? ObtenerNegocioId()
+        {
+            var valor = User.FindFirst("negocioId")?.Value;
+            return int.TryParse(valor, out var id) ? id : null;
+        }
+
         [Authorize]
         [HttpGet("me")]
         public IActionResult Me()
@@ -263,6 +269,8 @@ namespace TfgHosteleria.Api.Controllers
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
 
+            var negocioId = ObtenerNegocioId();
+
             var empleado = new TfgHosteleria.Api.Models.Empleado
             {
                 UserId = user.Id,
@@ -272,10 +280,22 @@ namespace TfgHosteleria.Api.Controllers
                 Email = dto.Email,
                 DNI = dto.DNI,
                 FechaAlta = dto.FechaAlta ?? DateTime.UtcNow,
-                FechaCreacion = DateTime.UtcNow
+                FechaCreacion = DateTime.UtcNow,
+                NegocioId = negocioId
             };
 
             _context.Empleados.Add(empleado);
+
+            if (negocioId.HasValue)
+            {
+                _context.UsuariosNegocio.Add(new UsuarioNegocio
+                {
+                    UserId = user.Id,
+                    NegocioId = negocioId.Value,
+                    FechaAsignacion = DateTime.UtcNow
+                });
+            }
+
             await _context.SaveChangesAsync();
 
             return Ok(new
