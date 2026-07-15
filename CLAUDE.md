@@ -26,17 +26,17 @@ tfg-hosteleria-frontend/src/
 └── services/api.js              ← llamadas HTTP centralizadas
 TfgHosteleria.api/
 ├── Controllers/                 ← ArticulosController, ArticuloProveedorController, AuthController,
-│                                   ChatController, DisponibilidadController, EmpleadosController,
+│                                   DisponibilidadController, EmpleadosController,
 │                                   EstadisticasController, EventosController, FacturasController,
 │                                   LineasFacturaController, MovimientosInventarioController,
-│                                   NotificacionesController, ProveedoresController, TareasController,
-│                                   TurnosController
+│                                   NegociosController, NotificacionesController, ProveedoresController,
+│                                   TareasController, TurnosController
 ├── Models/                      ← Articulo, ArticuloProveedor, DisponibilidadEmpleado, Empleado,
-│                                   EstadosFactura, EstadosTareas, Factura, LineaFactura, MensajeChat,
-│                                   MovimientoInventario, Notificacion, Proveedor, RatingProveedor,
-│                                   Roles, Turno, User, AgendaModels
+│                                   EstadosFactura, EstadosTareas, Factura, LineaFactura,
+│                                   MovimientoInventario, Negocio, Notificacion, Proveedor,
+│                                   RatingProveedor, Roles, Turno, User, UsuarioNegocio, AgendaModels
 ├── Dtos/                        ← AgendaDto, AuthResponseDto, EmpleadoDto, FacturaDto, LoginDto,
-│                                   PersonalDto, RatingDto, RegisterDto
+│                                   NegocioDto, PersonalDto, RatingDto, RegisterDto
 ├── Data/AppDbContext.cs         ← contexto EF con todas las relaciones
 ├── Services/
 │   ├── TokenService.cs          ← generación JWT
@@ -95,14 +95,16 @@ A petición del usuario, tras probar la aplicación:
 - **Botones "Cambiar de negocio" y "Cerrar sesión" rediseñados**: pasan de ser enlaces de texto diminutos a botones grandes (48-52px alto) con icono en chip de color, visibles también con el sidebar colapsado.
 - **Bug real corregido de paso**: el colapsado del sidebar no encogía visualmente porque Tailwind nunca generó la clase arbitraria `w-[72px]` en este proyecto — sustituido por un ancho inline (`style={{ width: ... }}`) que siempre se aplica, independientemente de lo que Tailwind decida generar.
 - **Landing**: se quitó uno de los dos botones "Iniciar sesión" duplicados (se mantiene el de la sección principal/hero, más grande y visible; se quitó el de la cabecera). Titular y subtítulo reescritos con un tono más formal.
-- **Pendiente de decidir por el usuario**: posible cambio de nombre de marca (actualmente "GesHostelería" en `Login.jsx`, `Landing.jsx`, `SelectorNegocio.jsx` y `Layout.jsx`) — Claude propuso varias alternativas en el chat, no aplicadas todavía a la espera de que el usuario elija una.
+- **Cambio de nombre de marca decidido**: "GesHostelería" → **TrasBarra**, aplicado en todo el frontend (`Login.jsx`, `Landing.jsx`, `Layout.jsx`, el PDF exportado de `Facturas.jsx`, `index.html`).
+- **Retoques finales de estilo**: título "TrasBarra" de la Landing ampliado a `text-2xl md:text-3xl font-bold` (antes pasaba casi desapercibido); `Login.jsx` pasa de fondo claro a la misma estética oscura (`#2B211C`) + tarjeta de formulario clara que ya tenía `SelectorNegocio.jsx`, para que el flujo de acceso (Landing → Login → Selector) sea visualmente coherente de principio a fin.
+- **Auditoría técnica de consistencia** (a petición del usuario, de cara a preparar el Anexo III): informe completo en [`INFORME_AUDITORIA_TECNICA.md`](INFORME_AUDITORIA_TECNICA.md) cubriendo arquitectura de controllers, convenciones de nombres, capa de acceso a datos, manejo de errores, migraciones y comentarios. De los 4 fixes propuestos como "sin riesgo", los 4 se aplicaron: se quitaron dos restos de comentarios-instrucción dejados en `ProveedoresController.cs` y `FacturasController.cs` (texto tipo "AÑADIR estos métodos al final de..." que no debía haber quedado en el archivo final), se corrigió un comentario desactualizado en `Program.cs` sobre `Uploads/` (aún mencionaba fotos de empleado), se unificó `negociosService.crear` → `create` en `api.js`/`SelectorNegocio.jsx`, y se anotó en este archivo la nota sobre los endpoints `AllowAnonymous` que había quedado desactualizada. El resto de hallazgos del informe quedan solo como explicación para el Anexo III, sin tocar código (ver informe para el detalle).
 
-Todo este bloque sigue **sin portar** a `TFG-SistemaIntegralHosteleria` (solo en `tfg-claude`), a la espera de validación del usuario antes de repetir el proceso de sincronización.
+**Todo este bloque ya se llevó a `TFG-SistemaIntegralHosteleria` y se subió a GitHub** (commit `adcb26a`, rama `master`, verificado con `git fetch` + `git status` en ambas carpetas). Las dos carpetas locales están sincronizadas a esa altura.
 
 ## BASE DE DATOS — TABLAS ACTUALES
-Users, Articulos, MovimientosInventario, Proveedores, ArticulosProveedor, Facturas, LineasFactura, Empleados, Turnos, DisponibilidadesEmpleado, Eventos, Tareas, Notificaciones, MensajesChat, RatingsProveedor.
+Users, Negocios, UsuariosNegocio, Articulos, MovimientosInventario, Proveedores, ArticulosProveedor, Facturas, LineasFactura, Empleados, Turnos, DisponibilidadesEmpleado, Eventos, Tareas, Notificaciones, RatingsProveedor.
 
-**Pendientes de crear para multi-negocio:** tabla `Negocios` (Id, Nombre, Tipo, Direccion, PropietarioId, Activo) y tabla `UsuariosNegocio` (UserId, NegocioId), más columna `NegocioId` añadida a las 14 tablas de datos existentes.
+(La tabla `MensajesChat` existió durante el desarrollo del chat interno y se eliminó junto con esa funcionalidad el 2026-07-15, ver migración `20260715160202_EliminarChatInterno`.)
 
 ## ROLES Y PERMISOS
 | Funcionalidad | Propietario | Encargado | Empleado |
@@ -116,7 +118,7 @@ Users, Articulos, MovimientosInventario, Proveedores, ArticulosProveedor, Factur
 | Agenda completa | ✓ | ✓ | |
 | Tareas y calendario | ✓ | ✓ | ✓ |
 | Estadísticas | ✓ | ✓ | |
-| Notificaciones y chat | ✓ | ✓ | ✓ |
+| Notificaciones | ✓ | ✓ | ✓ |
 | Configurar alertas | ✓ | | |
 | Gestionar negocios | ✓ | | |
 
