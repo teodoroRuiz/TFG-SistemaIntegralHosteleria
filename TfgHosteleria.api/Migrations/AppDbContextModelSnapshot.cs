@@ -343,39 +343,6 @@ namespace TfgHosteleria.api.Migrations
                     b.ToTable("LineasFactura");
                 });
 
-            modelBuilder.Entity("TfgHosteleria.Api.Models.MensajeChat", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<bool>("Activo")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTime>("FechaCreacion")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int?>("NegocioId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Texto")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("NegocioId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("MensajesChat");
-                });
-
             modelBuilder.Entity("TfgHosteleria.Api.Models.MovimientoInventario", b =>
                 {
                     b.Property<int>("Id")
@@ -816,22 +783,6 @@ namespace TfgHosteleria.api.Migrations
                     b.Navigation("Articulo");
 
                     b.Navigation("Factura");
-                });
-
-            modelBuilder.Entity("TfgHosteleria.Api.Models.MensajeChat", b =>
-                {
-                    b.HasOne("TfgHosteleria.Api.Models.Negocio", null)
-                        .WithMany()
-                        .HasForeignKey("NegocioId")
-                        .OnDelete(DeleteBehavior.Cascade);
-
-                    b.HasOne("TfgHosteleria.Api.Models.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.MovimientoInventario", b =>

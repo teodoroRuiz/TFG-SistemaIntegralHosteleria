@@ -1,7 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { disponibilidadService, empleadosService, turnosService } from '../services/api'
-
-const BASE_URL = 'http://localhost:5217/api'
 
 function Modal({ titulo, onClose, children, wide }) {
   return (
@@ -25,35 +23,10 @@ const empleadoVacio = {
 }
 const turnoVacio = { empleadoId: '', fecha: '', horaInicio: '', horaFin: '', notas: '' }
 
-// Sube foto de empleado y devuelve la URL relativa
-async function subirFotoEmpleado(empleadoId, file) {
-  const token = localStorage.getItem('token')
-  const formData = new FormData()
-  formData.append('foto', file)
-  const res = await fetch(`${BASE_URL}/empleados/${empleadoId}/foto`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
-    body: formData,
-  })
-  const data = await res.json()
-  if (!res.ok) throw new Error(data?.mensaje || 'Error al subir la foto')
-  return data.fotoUrl
-}
-
-// Avatar del empleado (foto o iniciales)
-function AvatarEmpleado({ nombre, apellidos, fotoUrl, size = 'md' }) {
+// Avatar del empleado (iniciales)
+function AvatarEmpleado({ nombre, apellidos, size = 'md' }) {
   const iniciales = ((nombre?.[0] ?? '') + (apellidos?.[0] ?? '')).toUpperCase()
   const sz = size === 'lg' ? 'w-16 h-16 text-lg' : 'w-10 h-10 text-sm'
-
-  if (fotoUrl) {
-    return (
-      <img
-        src={fotoUrl.startsWith('http') ? fotoUrl : `http://localhost:5217${fotoUrl}`}
-        alt={`${nombre} ${apellidos}`}
-        className={`${sz} rounded-full object-cover shrink-0`}
-      />
-    )
-  }
 
   return (
     <div className={`${sz} rounded-full bg-[#FDF0EB] flex items-center justify-center text-[#C2714F] font-medium shrink-0`}>
@@ -76,7 +49,6 @@ export default function Personal({ user }) {
   const [modalTurno, setModalTurno] = useState(false)
   const [modalDisponibilidad, setModalDisponibilidad] = useState(false)
   const [modalVerDisponibilidad, setModalVerDisponibilidad] = useState(false)
-  const [modalFoto, setModalFoto] = useState(false)
 
   const [seleccionado, setSeleccionado] = useState(null)
   const [disponibilidades, setDisponibilidades] = useState([])
@@ -84,12 +56,6 @@ export default function Personal({ user }) {
   const [formEmpleado, setFormEmpleado] = useState(empleadoVacio)
   const [formTurno, setFormTurno] = useState(turnoVacio)
   const [formDisp, setFormDisp] = useState({ empleadoId: '', diaSemana: 0, horaInicio: '', horaFin: '' })
-
-  // Foto
-  const [fotoFile, setFotoFile] = useState(null)
-  const [fotoPreview, setFotoPreview] = useState(null)
-  const [subiendoFoto, setSubiendoFoto] = useState(false)
-  const fotoInputRef = useRef(null)
 
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
@@ -127,36 +93,6 @@ export default function Personal({ user }) {
     })
     setError('')
     setModalEmpleado(true)
-  }
-
-  const abrirFoto = (e) => {
-    setSeleccionado(e)
-    setFotoFile(null)
-    setFotoPreview(null)
-    setError('')
-    setModalFoto(true)
-  }
-
-  const seleccionarFoto = (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setFotoFile(file)
-    setFotoPreview(URL.createObjectURL(file))
-  }
-
-  const guardarFoto = async () => {
-    if (!fotoFile) { setError('Selecciona una imagen.'); return }
-    setSubiendoFoto(true)
-    setError('')
-    try {
-      await subirFotoEmpleado(seleccionado.id ?? seleccionado.Id, fotoFile)
-      await cargar()
-      setModalFoto(false)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setSubiendoFoto(false)
-    }
   }
 
   const abrirVerDisponibilidad = async (e) => {
@@ -311,22 +247,17 @@ export default function Personal({ user }) {
                 const email = e.email ?? e.Email ?? ''
                 const rol = e.rolUsuario ?? e.RolUsuario ?? ''
                 const activo = e.activo ?? e.Activo ?? true
-                const fotoUrl = e.fotoUrl ?? e.FotoUrl ?? null
+
+                const colorRol = rol === 'Propietario' ? '#EF9F27' : rol === 'Encargado' ? '#4C9BE8' : '#7AC142'
 
                 return (
-                  <div key={e.id ?? e.Id} className="bg-white rounded-2xl border border-[#E7E5E4] p-5 hover:shadow-sm transition-all">
+                  <div
+                    key={e.id ?? e.Id}
+                    style={{ borderLeft: `4px solid ${colorRol}` }}
+                    className="bg-white rounded-2xl border border-[#E7E5E4] shadow-sm hover:shadow-md p-5 transition-shadow"
+                  >
                     <div className="flex items-center gap-3 mb-3">
-                      {/* Avatar con foto */}
-                      <div className="relative group">
-                        <AvatarEmpleado nombre={nombre} apellidos={apellidos} fotoUrl={fotoUrl} />
-                        <button
-                          onClick={() => abrirFoto(e)}
-                          title="Cambiar foto"
-                          className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs"
-                        >
-                          📷
-                        </button>
-                      </div>
+                      <AvatarEmpleado nombre={nombre} apellidos={apellidos} />
                       <div>
                         <p className="font-medium text-[#1C1917]">{nombre} {apellidos}</p>
                         <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${
@@ -346,9 +277,6 @@ export default function Personal({ user }) {
                     </div>
 
                     <div className="flex flex-wrap gap-2">
-                      <button onClick={() => abrirFoto(e)} className="text-xs px-3 py-1.5 rounded-lg border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4]">
-                        📷 Foto
-                      </button>
                       <button onClick={() => abrirVerDisponibilidad(e)} className="text-xs px-3 py-1.5 rounded-lg border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4]">
                         Disponibilidad
                       </button>
@@ -429,47 +357,6 @@ export default function Personal({ user }) {
             </table>
           </div>
         </div>
-      )}
-
-      {/* Modal foto empleado */}
-      {modalFoto && seleccionado && (
-        <Modal titulo={`Foto — ${seleccionado.nombre ?? seleccionado.Nombre} ${seleccionado.apellidos ?? seleccionado.Apellidos}`} onClose={() => setModalFoto(false)}>
-          <div className="space-y-4">
-            <div className="flex flex-col items-center gap-4">
-              {/* Preview */}
-              <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-[#E7E5E4] flex items-center justify-center bg-[#FAFAF7]">
-                {fotoPreview ? (
-                  <img src={fotoPreview} alt="Preview" className="w-full h-full object-cover" />
-                ) : (seleccionado.fotoUrl ?? seleccionado.FotoUrl) ? (
-                  <img
-                    src={(seleccionado.fotoUrl ?? seleccionado.FotoUrl).startsWith('http')
-                      ? (seleccionado.fotoUrl ?? seleccionado.FotoUrl)
-                      : `http://localhost:5217${seleccionado.fotoUrl ?? seleccionado.FotoUrl}`}
-                    alt="Foto actual" className="w-full h-full object-cover" />
-                ) : (
-                  <span className="text-4xl text-[#C2714F] font-semibold">
-                    {((seleccionado.nombre ?? seleccionado.Nombre ?? '')[0] ?? '').toUpperCase()}
-                    {((seleccionado.apellidos ?? seleccionado.Apellidos ?? '')[0] ?? '').toUpperCase()}
-                  </span>
-                )}
-              </div>
-              <input ref={fotoInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={seleccionarFoto} className="hidden" />
-              <button onClick={() => fotoInputRef.current?.click()}
-                className="px-4 py-2 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4] transition-colors">
-                {fotoPreview ? 'Cambiar imagen' : 'Seleccionar imagen'}
-              </button>
-              <p className="text-xs text-[#A8A29E]">JPG, PNG o WebP · máx. 5 MB</p>
-            </div>
-            {error && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-xl">{error}</p>}
-            <div className="flex gap-3">
-              <button onClick={() => setModalFoto(false)} className="flex-1 py-2.5 rounded-xl border border-[#E7E5E4] text-sm text-[#57534E] hover:bg-[#F5F5F4]">Cancelar</button>
-              <button onClick={guardarFoto} disabled={subiendoFoto || !fotoFile}
-                className="flex-1 py-2.5 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-60">
-                {subiendoFoto ? 'Subiendo...' : 'Guardar foto'}
-              </button>
-            </div>
-          </div>
-        </Modal>
       )}
 
       {/* Modal empleado */}

@@ -127,20 +127,6 @@ export const empleadosService = {
   create: (data) => api.post('/empleados', data),
   update: (id, data) => api.put(`/empleados/${id}`, data),
   delete: (id) => api.delete(`/empleados/${id}`),
-  getFotoUrl: (id) => `${BASE_URL}/empleados/${id}/foto`,
-  subirFoto: async (id, archivo) => {
-    const token = getToken()
-    const fd = new FormData()
-    fd.append('archivo', archivo)
-    const res = await fetch(`${BASE_URL}/empleados/${id}/foto`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-      body: fd,
-    })
-    const data = await res.json().catch(() => null)
-    if (!res.ok) throw new Error(data?.mensaje || data?.message || 'Error al subir foto')
-    return data
-  },
 }
 
 // Turnos
@@ -197,10 +183,4 @@ export const estadisticasService = {
   alertasTendencia: () => api.get('/estadisticas/alertas-tendencia'),
   consumoMedio: () => api.get('/estadisticas/consumo-medio'),
   valoracionStock: () => api.get('/estadisticas/valoracion-stock'),
-}
-// Chat interno
-export const chatService = {
-  getMensajes: (desde) => api.get(`/chat${desde ? `?desde=${encodeURIComponent(desde)}` : ''}`),
-  enviar: (texto) => api.post('/chat', { texto }),
-  eliminar: (id) => api.delete(`/chat/${id}`),
 }

@@ -34,9 +34,6 @@ namespace TfgHosteleria.Api.Data
         public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
         public DbSet<RatingProveedor> RatingsProveedor => Set<RatingProveedor>();
 
-        // ── Chat interno ──────────────────────────────────────────────────
-        public DbSet<MensajeChat> MensajesChat => Set<MensajeChat>();
-
         // --Negocios
         public DbSet<Negocio> Negocios => Set<Negocio>();
         public DbSet<UsuarioNegocio> UsuariosNegocio => Set<UsuarioNegocio>();
@@ -121,12 +118,6 @@ namespace TfgHosteleria.Api.Data
                 .HasForeignKey(r => r.ProveedorId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.Entity<MensajeChat>()
-                .HasOne(m => m.User)
-                .WithMany()
-                .HasForeignKey(m => m.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
-
             modelBuilder.Entity<Negocio>()
                 .HasOne(n => n.Propietario)
                 .WithMany()
@@ -176,8 +167,6 @@ namespace TfgHosteleria.Api.Data
                 .HasOne<Negocio>().WithMany().HasForeignKey(n => n.NegocioId).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<RatingProveedor>()
                 .HasOne<Negocio>().WithMany().HasForeignKey(r => r.NegocioId).OnDelete(DeleteBehavior.Cascade);
-            modelBuilder.Entity<MensajeChat>()
-                .HasOne<Negocio>().WithMany().HasForeignKey(m => m.NegocioId).OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

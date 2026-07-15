@@ -30,7 +30,6 @@ namespace TfgHosteleria.Api.Controllers
         public async Task<ActionResult> ObtenerEmpleados()
         {
             var negocioId = ObtenerNegocioId();
-            // 1) Traer de BD sin calcular rutas de disco en SQL
             var empleados = await _contexto.Empleados
                 .Include(e => e.User)
                 .Where(e => e.NegocioId == negocioId)
@@ -51,39 +50,7 @@ namespace TfgHosteleria.Api.Controllers
                 })
                 .ToListAsync();
 
-            // 2) En memoria: calcular FotoUrl comprobando si existe el archivo en disco
-            var carpeta = Path.Combine(Directory.GetCurrentDirectory(), "Uploads", "Empleados");
-            var extensiones = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-
-            var resultado = empleados.Select(e =>
-            {
-                string? fotoUrl = null;
-                foreach (var ext in extensiones)
-                {
-                    if (System.IO.File.Exists(Path.Combine(carpeta, $"empleado_{e.Id}{ext}")))
-                    {
-                        fotoUrl = $"/uploads/Empleados/empleado_{e.Id}{ext}";
-                        break;
-                    }
-                }
-                return new
-                {
-                    e.Id,
-                    e.UserId,
-                    e.RolUsuario,
-                    e.Nombre,
-                    e.Apellidos,
-                    e.Telefono,
-                    e.Email,
-                    e.DNI,
-                    e.FechaAlta,
-                    e.Activo,
-                    e.FechaCreacion,
-                    FotoUrl = fotoUrl
-                };
-            }).ToList();
-
-            return Ok(resultado);
+            return Ok(empleados);
         }
 
         // GET api/empleados/{id}
@@ -175,75 +142,6 @@ namespace TfgHosteleria.Api.Controllers
             await _contexto.SaveChangesAsync();
 
             return Ok(new { mensaje = "Empleado eliminado correctamente." });
-        }
-
-        // POST api/empleados/{id}/foto
-        [ApiExplorerSettings(IgnoreApi = true)]
-        [HttpPost("{id}/foto")]
-        [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
-        [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
-
-        public async Task<ActionResult> SubirFoto(int id, [FromForm] IFormFile archivo)
-        {
-            var negocioId = ObtenerNegocioId();
-            var empleado = await _contexto.Empleados
-                .FirstOrDefaultAsync(e => e.Id == id && e.NegocioId == negocioId);
-            if (empleado == null)
-                return NotFound(new { mensaje = "Empleado no encontrado." });
-
-            if (archivo == null || archivo.Length == 0)
-                return BadRequest(new { mensaje = "No se ha enviado ningún archivo." });
-
-            var extensionesPermitidas = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-            var extension = Path.GetExtension(archivo.FileName).ToLower();
-            if (!extensionesPermitidas.Contains(extension))
-                return BadRequest(new { mensaje = "Solo se permiten archivos JPG, PNG o WebP." });
-
-            if (archivo.Length > 5 * 1024 * 1024)
-                return BadRequest(new { mensaje = "El archivo no puede superar los 5MB." });
-
-            var carpeta = Path.Combine(Directory.GetCurrentDirectory(), "Uploads", "Empleados");
-            if (!Directory.Exists(carpeta))
-                Directory.CreateDirectory(carpeta);
-
-            foreach (var f in Directory.GetFiles(carpeta, $"empleado_{id}.*"))
-                System.IO.File.Delete(f);
-
-            var nombreArchivo = $"empleado_{id}{extension}";
-            var rutaCompleta = Path.Combine(carpeta, nombreArchivo);
-
-            using (var stream = new FileStream(rutaCompleta, FileMode.Create))
-                await archivo.CopyToAsync(stream);
-
-            return Ok(new { mensaje = "Foto guardada correctamente.", fotoUrl = $"/uploads/Empleados/{nombreArchivo}" });
-        }
-
-        // GET api/empleados/{id}/foto
-        [HttpGet("{id}/foto")]
-        [AllowAnonymous]
-        public async Task<ActionResult> ObtenerFoto(int id)
-        {
-            var empleado = await _contexto.Empleados.FindAsync(id);
-            if (empleado == null)
-                return NotFound();
-
-            var carpeta = Path.Combine(Directory.GetCurrentDirectory(), "Uploads", "Empleados");
-            var extensiones = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-
-            foreach (var ext in extensiones)
-            {
-                var rutaCompleta = Path.Combine(carpeta, $"empleado_{id}{ext}");
-                if (System.IO.File.Exists(rutaCompleta))
-                {
-                    var bytes = await System.IO.File.ReadAllBytesAsync(rutaCompleta);
-                    var contentType = ext is ".jpg" or ".jpeg" ? "image/jpeg"
-                        : ext == ".png" ? "image/png"
-                        : "image/webp";
-                    return File(bytes, contentType);
-                }
-            }
-
-            return NotFound();
         }
     }
 }

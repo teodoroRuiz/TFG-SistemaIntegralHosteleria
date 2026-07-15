@@ -1,47 +1,26 @@
-import { useEffect, useRef, useState } from 'react'
-import { chatService, notificacionesService } from '../services/api'
+import { useEffect, useState } from 'react'
+import { notificacionesService } from '../services/api'
 
 const TIPO_CONFIG = {
-  stock_bajo:            { label: 'Stock bajo',        color: 'bg-[#FCEBEB] text-[#A32D2D]', icono: '📦' },
-  factura_vencimiento:   { label: 'Factura',           color: 'bg-[#FAEEDA] text-[#854F0B]', icono: '🧾' },
-  turno_sin_asignar:     { label: 'Turno',             color: 'bg-[#E6F1FB] text-[#0C447C]', icono: '👥' },
-  tarea_vencida:         { label: 'Tarea vencida',     color: 'bg-[#FAEEDA] text-[#854F0B]', icono: '✅' },
-  recordatorio_evento:   { label: 'Evento',            color: 'bg-[#EEEDFE] text-[#3C3489]', icono: '📅' },
-  recordatorio_tarea:    { label: 'Recordatorio',      color: 'bg-[#EEEDFE] text-[#3C3489]', icono: '🔔' },
-  variacion_gasto:       { label: 'Gasto',             color: 'bg-[#FAEEDA] text-[#854F0B]', icono: '📊' },
-  consumo_creciente:     { label: 'Consumo',           color: 'bg-[#FAEEDA] text-[#854F0B]', icono: '📈' },
-  gasto_proveedor_anomalo: { label: 'Proveedor',       color: 'bg-[#FCEBEB] text-[#A32D2D]', icono: '🏭' },
+  stock_bajo:            { label: 'Stock bajo',        color: 'bg-[#FCEBEB] text-[#A32D2D]', accent: '#E24B4A', icono: '📦' },
+  factura_vencimiento:   { label: 'Factura',           color: 'bg-[#FAEEDA] text-[#854F0B]', accent: '#EF9F27', icono: '🧾' },
+  turno_sin_asignar:     { label: 'Turno',             color: 'bg-[#E6F1FB] text-[#0C447C]', accent: '#4C9BE8', icono: '👥' },
+  tarea_vencida:         { label: 'Tarea vencida',     color: 'bg-[#FAEEDA] text-[#854F0B]', accent: '#EF9F27', icono: '✅' },
+  recordatorio_evento:   { label: 'Evento',            color: 'bg-[#EEEDFE] text-[#3C3489]', accent: '#A594F5', icono: '📅' },
+  recordatorio_tarea:    { label: 'Recordatorio',      color: 'bg-[#EEEDFE] text-[#3C3489]', accent: '#A594F5', icono: '🔔' },
+  variacion_gasto:       { label: 'Gasto',             color: 'bg-[#FAEEDA] text-[#854F0B]', accent: '#EF9F27', icono: '📊' },
+  consumo_creciente:     { label: 'Consumo',           color: 'bg-[#FAEEDA] text-[#854F0B]', accent: '#EF9F27', icono: '📈' },
+  gasto_proveedor_anomalo: { label: 'Proveedor',       color: 'bg-[#FCEBEB] text-[#A32D2D]', accent: '#E24B4A', icono: '🏭' },
 }
 
 const getTipoConfig = (tipo) =>
-  TIPO_CONFIG[tipo] || { label: tipo, color: 'bg-[#F5F5F4] text-[#78716C]', icono: '🔔' }
+  TIPO_CONFIG[tipo] || { label: tipo, color: 'bg-[#F5F5F4] text-[#78716C]', accent: '#C8C4C0', icono: '🔔' }
 
-export default function Notificaciones({ user }) {
-  const esPropietario = user?.role === 'Propietario'
-  // Obtener userId del JWT ya que el objeto user no siempre incluye id
-  const getUserIdFromToken = () => {
-    try {
-      const token = localStorage.getItem('token')
-      if (!token) return null
-      const payload = JSON.parse(atob(token.split('.')[1]))
-      // JwtRegisteredClaimNames.Sub o el claim nameidentifier
-      return parseInt(payload.sub ?? payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier']) || null
-    } catch { return null }
-  }
-  const currentUserId = user?.id ?? getUserIdFromToken()
+export default function Notificaciones() {
   const [notificaciones, setNotificaciones] = useState([])
   const [loading, setLoading] = useState(true)
   const [generando, setGenerando] = useState(false)
   const [filtro, setFiltro] = useState('todas')
-  const [tab, setTab] = useState('notificaciones')
-
-  // ── Chat ─────────────────────────────────────────────────────────────
-  const [mensajes, setMensajes] = useState([])
-  const [chatLoading, setChatLoading] = useState(false)
-  const [textoMensaje, setTextoMensaje] = useState('')
-  const [enviando, setEnviando] = useState(false)
-  const chatEndRef = useRef(null)
-  const pollingRef = useRef(null)
 
   useEffect(() => { cargar() }, [])
 
@@ -99,62 +78,6 @@ export default function Notificaciones({ user }) {
     }
   }
 
-  // ── Funciones de chat ────────────────────────────────────────────────
-  const cargarChat = async () => {
-    setChatLoading(true)
-    try {
-      const data = await chatService.getMensajes()
-      setMensajes(Array.isArray(data) ? data : [])
-    } catch (err) {
-      console.error('Error chat:', err)
-    } finally {
-      setChatLoading(false)
-    }
-  }
-
-  const enviarMensaje = async () => {
-    if (!textoMensaje.trim()) return
-    setEnviando(true)
-    try {
-      const nuevo = await chatService.enviar(textoMensaje.trim())
-      setMensajes(prev => [...prev, nuevo])
-      setTextoMensaje('')
-    } catch (err) {
-      console.error(err)
-    } finally {
-      setEnviando(false)
-    }
-  }
-
-  const eliminarMensaje = async (id) => {
-    try {
-      await chatService.eliminar(id)
-      setMensajes(prev => prev.filter(m => (m.id ?? m.Id) !== id))
-    } catch (err) {
-      console.error(err)
-    }
-  }
-
-  useEffect(() => {
-    if (tab === 'chat') {
-      cargarChat()
-      // Polling cada 10 segundos
-      pollingRef.current = setInterval(async () => {
-        try {
-          const data = await chatService.getMensajes()
-          setMensajes(Array.isArray(data) ? data : [])
-        } catch {}
-      }, 10000)
-    } else {
-      clearInterval(pollingRef.current)
-    }
-    return () => clearInterval(pollingRef.current)
-  }, [tab])
-
-  useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [mensajes])
-
   const filtradas = notificaciones.filter(n => {
     const leida = n.Leida ?? n.leida ?? false
     if (filtro === 'no_leidas') return !leida
@@ -169,7 +92,7 @@ export default function Notificaciones({ user }) {
   return (
     <div className="space-y-5 max-w-3xl">
 
-      {/* Cabecera con tabs */}
+      {/* Cabecera */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#FCEBEB] flex items-center justify-center text-xl shrink-0">🔔</div>
@@ -199,23 +122,6 @@ export default function Notificaciones({ user }) {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-1 bg-[#F5F5F4] p-1 rounded-xl w-fit">
-        <button
-          onClick={() => setTab('notificaciones')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${tab === 'notificaciones' ? 'bg-white text-[#1C1917] shadow-sm' : 'text-[#78716C] hover:text-[#1C1917]'}`}
-        >
-          🔔 Alertas {noLeidas > 0 && <span className="ml-1 bg-[#C2714F] text-white text-xs px-1.5 py-0.5 rounded-full">{noLeidas}</span>}
-        </button>
-        <button
-          onClick={() => setTab('chat')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${tab === 'chat' ? 'bg-white text-[#1C1917] shadow-sm' : 'text-[#78716C] hover:text-[#1C1917]'}`}
-        >
-          💬 Mensajes internos
-        </button>
-      </div>
-
-      {tab === 'notificaciones' && (<>
       {/* Filtros */}
       <div className="flex gap-2">
         {[
@@ -256,8 +162,9 @@ export default function Notificaciones({ user }) {
             return (
               <div
                 key={id}
-                className={`bg-white rounded-2xl border p-4 flex items-start gap-4 transition-colors
-                  ${leida ? 'border-[#E7E5E4] opacity-60' : 'border-[#E7E5E4] shadow-sm'}`}
+                style={{ borderLeft: `4px solid ${config.accent}` }}
+                className={`bg-white rounded-2xl border border-[#E7E5E4] p-4 flex items-start gap-4 transition-all
+                  ${leida ? 'opacity-60' : 'shadow-sm hover:shadow-md'}`}
               >
                 {/* Indicador no leída */}
                 <div className="mt-1 shrink-0">
@@ -308,100 +215,6 @@ export default function Notificaciones({ user }) {
               </div>
             )
           })}
-        </div>
-      )}
-      </>)} {/* fin tab notificaciones */}
-
-      {/* ── Tab Chat interno ── */}
-      {tab === 'chat' && (
-        <div className="flex flex-col h-[calc(100vh-280px)] min-h-96">
-          {/* Mensajes */}
-          <div className="flex-1 bg-white rounded-2xl border border-[#E7E5E4] overflow-y-auto p-4 space-y-3 mb-3">
-            {chatLoading ? (
-              <p className="text-sm text-[#78716C] text-center py-8">Cargando mensajes...</p>
-            ) : mensajes.length === 0 ? (
-              <div className="text-center py-12">
-                <p className="text-3xl mb-2">💬</p>
-                <p className="text-[#1C1917] font-medium">Sin mensajes aún</p>
-                <p className="text-sm text-[#A8A29E] mt-1">Sé el primero en escribir algo.</p>
-              </div>
-            ) : (
-              mensajes.map(m => {
-                const esPropio = (m.userId ?? m.UserId) === currentUserId
-                const nombre = m.nombreUsuario ?? m.NombreUsuario ?? 'Usuario'
-                const rol = m.rolUsuario ?? m.RolUsuario ?? ''
-                const texto = m.texto ?? m.Texto ?? ''
-                const fecha = m.fechaCreacion ?? m.FechaCreacion ?? ''
-                const id = m.id ?? m.Id
-                return (
-                  <div key={id} className={`flex gap-2 ${esPropio ? 'flex-row-reverse' : ''}`}>
-                    {/* Avatar */}
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 ${
-                      rol === 'Propietario' ? 'bg-[#FAC775] text-[#633806]' :
-                      rol === 'Encargado' ? 'bg-[#85B7EB] text-[#042C53]' :
-                      'bg-[#97C459] text-[#173404]'
-                    }`}>
-                      {nombre.charAt(0).toUpperCase()}
-                    </div>
-                    <div className={`max-w-xs ${esPropio ? 'items-end' : 'items-start'} flex flex-col gap-0.5`}>
-                      {!esPropio && (
-                        <p className="text-xs text-[#78716C] px-1">
-                          <span className="font-medium text-[#1C1917]">{nombre}</span>
-                          <span className={`ml-1.5 text-xs px-1.5 py-0.5 rounded-full ${
-                            rol === 'Propietario' ? 'bg-[#FAEEDA] text-[#854F0B]' :
-                            rol === 'Encargado' ? 'bg-[#E6F1FB] text-[#0C447C]' :
-                            'bg-[#EAF3DE] text-[#3B6D11]'
-                          }`}>{rol}</span>
-                        </p>
-                      )}
-                      <div className={`group relative px-4 py-2.5 rounded-2xl text-sm ${
-                        esPropio
-                          ? 'bg-[#C2714F] text-white rounded-tr-sm'
-                          : 'bg-[#F5F5F4] text-[#1C1917] rounded-tl-sm'
-                      }`}>
-                        {texto}
-                        {(esPropietario || esPropio) && (
-                          <button
-                            onClick={() => eliminarMensaje(id)}
-                            className="absolute -top-2 -right-2 w-5 h-5 bg-white border border-[#E7E5E4] rounded-full text-[#A8A29E] hover:text-red-500 text-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center shadow-sm"
-                          >
-                            ×
-                          </button>
-                        )}
-                      </div>
-                      <p className="text-xs text-[#A8A29E] px-1">
-                        {new Date(fecha).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
-                        {' · '}
-                        {new Date(fecha).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })}
-                      </p>
-                    </div>
-                  </div>
-                )
-              })
-            )}
-            <div ref={chatEndRef} />
-          </div>
-
-          {/* Input */}
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={textoMensaje}
-              onChange={e => setTextoMensaje(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && !e.shiftKey && enviarMensaje()}
-              placeholder="Escribe un mensaje... (Enter para enviar)"
-              maxLength={500}
-              className="flex-1 px-4 py-3 rounded-xl border border-[#E7E5E4] text-sm focus:outline-none focus:border-[#C2714F] bg-white"
-            />
-            <button
-              onClick={enviarMensaje}
-              disabled={enviando || !textoMensaje.trim()}
-              className="px-5 py-3 rounded-xl bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium disabled:opacity-50 transition-colors"
-            >
-              {enviando ? '...' : '↑'}
-            </button>
-          </div>
-          <p className="text-xs text-[#A8A29E] mt-1 text-right">{textoMensaje.length}/500 · actualización automática cada 10 seg</p>
         </div>
       )}
     </div>
