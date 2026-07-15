@@ -32,16 +32,16 @@ export default function Login({ onLogin, onNecesitaNegocio, onVolver }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAF7] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-[#2B211C] flex items-center justify-center px-4">
       <div className="w-full max-w-md">
 
         {/* Logo / cabecera */}
         <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-[#C2714F] rounded-2xl mb-4">
-            <span className="text-white text-2xl">🍽</span>
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-[#E8935F] rounded-2xl mb-4">
+            <span className="text-[#2B211C] text-2xl">🍽</span>
           </div>
-          <h1 className="text-2xl font-semibold text-[#1C1917]">TrasBarra</h1>
-          <p className="text-[#78716C] text-sm mt-1">Sistema de gestión para tu negocio</p>
+          <h1 className="text-2xl font-semibold text-[#FAF3EE]">TrasBarra</h1>
+          <p className="text-[#B8ACA3] text-sm mt-1">Sistema de gestión para tu negocio</p>
         </div>
 
         {/* Tarjeta formulario */}
@@ -96,13 +96,13 @@ export default function Login({ onLogin, onNecesitaNegocio, onVolver }) {
         {onVolver && (
           <button
             onClick={onVolver}
-            className="w-full text-center text-sm text-[#78716C] hover:text-[#1C1917] transition-colors mt-6"
+            className="w-full text-center text-xs text-[#B8ACA3] hover:text-[#E8935F] transition-colors mt-6"
           >
             ← Volver
           </button>
         )}
 
-        <p className="text-center text-xs text-[#A8A29E] mt-4">
+        <p className="text-center text-xs text-[#8A7D73] mt-4">
           TFG — Gestión Integral de Hostelería
         </p>
       </div>
