@@ -52,7 +52,7 @@ export const authService = {
 // Negocios
 export const negociosService = {
   misNegocios: () => api.get('/negocios/mis-negocios'),
-  crear: (data) => api.post('/negocios', data),
+  create: (data) => api.post('/negocios', data),
   update: (id, data) => api.put(`/negocios/${id}`, data),
   delete: (id) => api.delete(`/negocios/${id}`),
 }

@@ -111,11 +111,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(new { mensaje = "Proveedor eliminado correctamente." });
         }
 
-        // ================================================================
-// AÑADIR estos métodos al final de ProveedoresController.cs
-// (antes del último corchete de cierre de la clase)
-// ================================================================
-
         // CU12 — Historial de compras por proveedor
         // GET api/proveedores/{id}/historial-compras
         [HttpGet("{id}/historial-compras")]

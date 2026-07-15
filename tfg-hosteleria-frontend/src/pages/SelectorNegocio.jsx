@@ -33,7 +33,7 @@ export default function SelectorNegocio({ data, onResuelto, onCancelar, textoCan
     setLoading(true)
 
     try {
-      const creado = await negociosService.crear({ nombre, tipo, direccion })
+      const creado = await negociosService.create({ nombre, tipo, direccion })
       setNegocios((prev) => [...prev, creado])
       await entrarEnNegocio(creado.id)
     } catch (err) {

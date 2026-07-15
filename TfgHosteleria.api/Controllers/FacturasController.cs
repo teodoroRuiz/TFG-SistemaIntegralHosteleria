@@ -293,11 +293,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(resumen);
         }
 
-        // ================================================================
-// AÑADIR estos métodos al final de FacturasController.cs
-// (antes del último corchete de cierre de la clase)
-// ================================================================
-
         // CU20 — Exportar facturas a CSV
         // GET api/facturas/exportar-csv
         [HttpGet("exportar-csv")]

@@ -119,7 +119,7 @@ app.UseCors("AllowFrontend");
 // Archivos estáticos de wwwroot
 app.UseStaticFiles();
 
-// Exponer carpeta Uploads (fotos de empleados, documentos de facturas, etc.)
+// Exponer carpeta Uploads (documentos adjuntos a facturas)
 var uploadsPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
 if (!Directory.Exists(uploadsPath))
     Directory.CreateDirectory(uploadsPath);
