@@ -52,7 +52,7 @@ function generarPdfFacturas(facturas) {
   const totalImporte = facturas.reduce((s, f) => s + Number(f.total ?? f.Total ?? 0), 0)
 
   const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
-  <title>Facturas GesHostelería</title>
+  <title>Facturas TrasBarra</title>
   <style>
     body { font-family: Arial, sans-serif; font-size: 12px; color: #1C1917; margin: 0; padding: 24px; }
     h1 { color: #C2714F; font-size: 20px; margin-bottom: 4px; }
@@ -64,7 +64,7 @@ function generarPdfFacturas(facturas) {
     .total-row { background: #FAFAF7; font-weight: bold; }
     .footer { margin-top: 24px; font-size: 10px; color: #A8A29E; text-align: center; }
   </style></head><body>
-  <h1>📋 GesHostelería — Informe de Facturas</h1>
+  <h1>📋 TrasBarra — Informe de Facturas</h1>
   <p class="sub">Generado el ${new Date().toLocaleDateString('es-ES', { day:'2-digit', month:'long', year:'numeric' })} · ${facturas.length} factura${facturas.length !== 1 ? 's' : ''}</p>
   <table>
     <thead><tr>
@@ -79,7 +79,7 @@ function generarPdfFacturas(facturas) {
       <td></td>
     </tr></tfoot>
   </table>
-  <p class="footer">GesHostelería · Sistema Integral de Gestión para Negocios de Hostelería</p>
+  <p class="footer">TrasBarra · Sistema Integral de Gestión para Negocios de Hostelería</p>
   </body></html>`
 
   const win = window.open('', '_blank')

@@ -74,7 +74,7 @@ export default function Layout({ user, onLogout, onCambiarNegocio }) {
             <span className="text-[#2B211C] text-lg">🍽</span>
           </div>
           {sidebarOpen && (
-            <span className="font-semibold text-[#FAF3EE] text-base truncate">GesHostelería</span>
+            <span className="font-semibold text-[#FAF3EE] text-base truncate">TrasBarra</span>
           )}
         </div>
         <nav className="flex-1 py-4 space-y-1.5 px-3 overflow-y-auto">

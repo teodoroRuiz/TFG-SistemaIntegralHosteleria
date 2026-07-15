@@ -40,7 +40,7 @@ export default function Login({ onLogin, onNecesitaNegocio, onVolver }) {
           <div className="inline-flex items-center justify-center w-16 h-16 bg-[#C2714F] rounded-2xl mb-4">
             <span className="text-white text-2xl">🍽</span>
           </div>
-          <h1 className="text-2xl font-semibold text-[#1C1917]">GesHostelería</h1>
+          <h1 className="text-2xl font-semibold text-[#1C1917]">TrasBarra</h1>
           <p className="text-[#78716C] text-sm mt-1">Sistema de gestión para tu negocio</p>
         </div>
 

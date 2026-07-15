@@ -16,7 +16,7 @@ export default function Landing({ onEntrar }) {
             <div className="w-9 h-9 bg-[#E8935F] rounded-xl flex items-center justify-center shrink-0">
               <span className="text-[#2B211C] text-base">🍽</span>
             </div>
-            <span className="font-semibold text-[#FAF3EE]">GesHostelería</span>
+            <span className="font-semibold text-[#FAF3EE]">TrasBarra</span>
           </div>
         </header>
 
