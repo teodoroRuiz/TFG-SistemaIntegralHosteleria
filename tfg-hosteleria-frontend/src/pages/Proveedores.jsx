@@ -167,7 +167,11 @@ export default function Proveedores({ user }) {
               const activo = p.activo ?? p.Activo ?? true
 
               return (
-                <div key={p.id ?? p.Id} className="bg-white rounded-2xl border border-[#E7E5E4] p-5 space-y-3">
+                <div
+                  key={p.id ?? p.Id}
+                  style={{ borderLeft: `4px solid ${activo ? '#4C9BE8' : '#C8C4C0'}` }}
+                  className="bg-white rounded-2xl border border-[#E7E5E4] shadow-sm hover:shadow-md p-5 space-y-3 transition-shadow"
+                >
                   <div className="flex items-start justify-between">
                     <div>
                       <p className="font-medium text-[#1C1917]">{nombre}</p>

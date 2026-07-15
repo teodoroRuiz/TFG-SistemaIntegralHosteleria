@@ -65,7 +65,10 @@ export default function Layout({ user, onLogout, onCambiarNegocio }) {
 
   return (
     <div className="min-h-screen bg-[#FAFAF7] flex">
-      <aside className={`${sidebarOpen ? 'w-60' : 'w-[72px]'} bg-[#2B211C] flex flex-col transition-all duration-200 shrink-0`}>
+      <aside
+        style={{ width: sidebarOpen ? '240px' : '72px' }}
+        className="bg-[#2B211C] flex flex-col transition-all duration-200 shrink-0"
+      >
         <div className="flex items-center gap-3 px-4 py-5 border-b border-white/10">
           <div className="w-10 h-10 bg-[#E8935F] rounded-xl flex items-center justify-center shrink-0">
             <span className="text-[#2B211C] text-lg">🍽</span>
@@ -107,30 +110,38 @@ export default function Layout({ user, onLogout, onCambiarNegocio }) {
             )
           })}
         </nav>
-        {sidebarOpen && (
-          <div className="p-4 border-t border-white/10">
-            <div className="mb-3">
+        <div className="p-3 border-t border-white/10">
+          {sidebarOpen && (
+            <div className="px-2 pb-3 mb-1">
               <p className="text-sm font-medium text-[#FAF3EE] truncate">{user.name}</p>
               <span className={`text-xs px-2 py-0.5 rounded-full ${roleInfo.color}`}>
                 {roleInfo.label}
               </span>
             </div>
+          )}
+          <div className="space-y-1.5">
             {onCambiarNegocio && (
               <button
                 onClick={onCambiarNegocio}
-                className="w-full text-left text-xs text-[#B8ACA3] hover:text-[#E8935F] transition-colors mt-1.5 py-1"
+                title="Cambiar de negocio"
+                className={`w-full flex items-center gap-3 rounded-xl text-sm font-medium text-[#FAF3EE] bg-white/5 hover:bg-white/10 transition-colors
+                  ${sidebarOpen ? 'px-3 py-2.5' : 'justify-center py-2'}`}
               >
-                Cambiar de negocio
+                <span className="w-8 h-8 rounded-lg bg-[#E8935F]/20 flex items-center justify-center text-base shrink-0">🔄</span>
+                {sidebarOpen && <span className="truncate">Cambiar de negocio</span>}
               </button>
             )}
             <button
               onClick={onLogout}
-              className="w-full text-left text-xs text-[#B8ACA3] hover:text-[#E8935F] transition-colors mt-1 py-1"
+              title="Cerrar sesión"
+              className={`w-full flex items-center gap-3 rounded-xl text-sm font-medium text-[#FAF3EE] bg-white/5 hover:bg-[#E24B4A]/20 transition-colors
+                ${sidebarOpen ? 'px-3 py-2.5' : 'justify-center py-2'}`}
             >
-              Cerrar sesión
+              <span className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-base shrink-0">🚪</span>
+              {sidebarOpen && <span className="truncate">Cerrar sesión</span>}
             </button>
           </div>
-        )}
+        </div>
       </aside>
       <div className="flex-1 flex flex-col min-w-0">
         <header className="bg-white border-b border-[#E7E5E4] px-6 py-4 flex items-center gap-4">

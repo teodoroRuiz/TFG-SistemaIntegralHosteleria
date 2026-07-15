@@ -18,21 +18,16 @@ export default function Landing({ onEntrar }) {
             </div>
             <span className="font-semibold text-[#FAF3EE]">GesHostelería</span>
           </div>
-          <button
-            onClick={onEntrar}
-            className="bg-[#C2714F] hover:bg-[#A85C3A] text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-colors"
-          >
-            Iniciar sesión
-          </button>
         </header>
 
         <div className="text-center max-w-2xl mx-auto px-6 pb-20 pt-6">
           <h1 className="text-3xl md:text-4xl font-semibold text-[#FAF3EE] leading-tight">
-            La gestión de tu bar o restaurante, sin papeles ni bolis
+            El control total de tu negocio de hostelería, en un solo lugar
           </h1>
           <p className="text-[#B8ACA3] text-base mt-4">
-            Todo lo que hay detrás de la barra —stock, proveedores, facturas, personal, agenda
-            y estadísticas— en un solo sistema, sencillo e intuitivo.
+            Stock, proveedores, facturas, personal y agenda, centralizados en una única
+            plataforma pensada para propietarios que quieren dejar el papel atrás y tomar
+            mejores decisiones cada día.
           </p>
           <button
             onClick={onEntrar}

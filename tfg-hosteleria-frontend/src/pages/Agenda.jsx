@@ -392,11 +392,15 @@ export default function Agenda({ user }) {
                 const esRecurrente = e.esRecurrente ?? e.EsRecurrente ?? false
                 const regla = e.reglaRecurrencia ?? e.ReglaRecurrencia ?? ''
                 return (
-                  <div key={e.id ?? e.Id} className="bg-white rounded-2xl border border-[#E7E5E4] p-5 flex items-start justify-between gap-4">
+                  <div
+                    key={e.id ?? e.Id}
+                    style={{ borderLeft: '4px solid #3FC1A6' }}
+                    className="bg-white rounded-2xl border border-[#E7E5E4] shadow-sm hover:shadow-md p-5 flex items-start justify-between gap-4 transition-shadow"
+                  >
                     <div className="flex gap-4 items-start">
-                      <div className="bg-[#FDF0EB] rounded-xl p-3 text-center min-w-14 shrink-0">
-                        <p className="text-lg font-semibold text-[#C2714F]">{fi ? new Date(fi).getDate() : '—'}</p>
-                        <p className="text-xs text-[#C2714F] uppercase">{fi ? new Date(fi).toLocaleString('es-ES', { month: 'short' }) : ''}</p>
+                      <div className="bg-[#E1F5EE] rounded-xl p-3 text-center min-w-14 shrink-0">
+                        <p className="text-lg font-semibold text-[#0F6E56]">{fi ? new Date(fi).getDate() : '—'}</p>
+                        <p className="text-xs text-[#0F6E56] uppercase">{fi ? new Date(fi).toLocaleString('es-ES', { month: 'short' }) : ''}</p>
                       </div>
                       <div>
                         <div className="flex items-center gap-2 mb-1">
@@ -455,8 +459,14 @@ export default function Agenda({ user }) {
                 const fl = t.fechaLimite ?? t.FechaLimite ?? ''
                 const empleadoNombre = t.nombreEmpleado ?? t.NombreEmpleado ?? null
                 const vencida = estaVencida(t)
+                const colorEstadoTarea = vencida ? '#E24B4A' : estado === 'completada' ? '#7AC142' : estado === 'en_progreso' ? '#4C9BE8' : '#EF9F27'
+
                 return (
-                  <div key={t.id ?? t.Id} className={`bg-white rounded-2xl border p-5 flex items-start justify-between gap-4 ${vencida ? 'border-red-200' : 'border-[#E7E5E4]'}`}>
+                  <div
+                    key={t.id ?? t.Id}
+                    style={{ borderLeft: `4px solid ${colorEstadoTarea}` }}
+                    className="bg-white rounded-2xl border border-[#E7E5E4] shadow-sm hover:shadow-md p-5 flex items-start justify-between gap-4 transition-shadow"
+                  >
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
                         <p className={`font-medium ${estado === 'completada' ? 'line-through text-[#A8A29E]' : 'text-[#1C1917]'}`}>

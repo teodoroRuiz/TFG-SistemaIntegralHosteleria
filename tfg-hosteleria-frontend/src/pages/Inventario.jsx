@@ -436,7 +436,11 @@ export default function Inventario({ user }) {
               const emoji = CATEGORIA_EMOJI[categoria] || '📦'
 
               return (
-                <div key={id} className="bg-white rounded-2xl border border-[#E7E5E4] p-5 flex flex-col gap-3">
+                <div
+                  key={id}
+                  style={{ borderLeft: `4px solid ${stockBajo ? '#E24B4A' : '#7AC142'}` }}
+                  className="bg-white rounded-2xl border border-[#E7E5E4] shadow-sm hover:shadow-md p-5 flex flex-col gap-3 transition-shadow"
+                >
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-2">
                       <span className="text-2xl">{emoji}</span>

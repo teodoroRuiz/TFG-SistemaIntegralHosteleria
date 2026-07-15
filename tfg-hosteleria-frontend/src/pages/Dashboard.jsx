@@ -118,7 +118,7 @@ function TareasDiarias({ tareas, onCambiarEstado, onNavigate }) {
   }).length
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E7E5E4] p-5">
+    <div className="bg-white rounded-2xl border border-[#E7E5E4] shadow-sm p-5">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <span className="text-base">📋</span>
@@ -427,7 +427,7 @@ export default function Dashboard({ user, onNavigate }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
         {/* Top consumo */}
-        <div className="bg-white rounded-2xl border border-[#E7E5E4] p-5">
+        <div className="bg-white rounded-2xl border border-[#E7E5E4] shadow-sm p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-[#1C1917]">Top artículos consumidos</h3>
             {onNavigate && (
@@ -456,7 +456,7 @@ export default function Dashboard({ user, onNavigate }) {
         </div>
 
         {/* Top proveedores */}
-        <div className="bg-white rounded-2xl border border-[#E7E5E4] p-5">
+        <div className="bg-white rounded-2xl border border-[#E7E5E4] shadow-sm p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-[#1C1917]">Proveedores con mayor gasto</h3>
             {onNavigate && (
@@ -488,7 +488,7 @@ export default function Dashboard({ user, onNavigate }) {
         </div>
 
         {/* Alertas recientes */}
-        <div className="bg-white rounded-2xl border border-[#E7E5E4] p-5 lg:col-span-2">
+        <div className="bg-white rounded-2xl border border-[#E7E5E4] shadow-sm p-5 lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-[#1C1917]">Alertas recientes</h3>
             {onNavigate && (
