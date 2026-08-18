@@ -293,55 +293,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(resumen);
         }
 
-        // CU20 — Exportar facturas a CSV
-        // GET api/facturas/exportar-csv
-        [HttpGet("exportar-csv")]
-        [Authorize(Roles = Roles.Propietario)]
-        public async Task<ActionResult> ExportarCsv(
-            [FromQuery] DateTime? desde,
-            [FromQuery] DateTime? hasta)
-        {
-            var negocioId = ObtenerNegocioId();
-            var query = _contexto.Facturas
-                .Include(f => f.Proveedor)
-                .Where(f => f.NegocioId == negocioId && f.Activo)
-                .AsQueryable();
-
-            if (desde.HasValue) query = query.Where(f => f.Fecha >= desde);
-            if (hasta.HasValue) query = query.Where(f => f.Fecha <= hasta);
-
-            var facturas = await query
-                .OrderByDescending(f => f.Fecha)
-                .ToListAsync();
-
-            var sb = new System.Text.StringBuilder();
-
-            // Cabecera
-            sb.AppendLine("Numero;Proveedor;Fecha;FechaVencimiento;BaseImponible;PorcentajeIVA;CuotaIVA;Total;Estado;Concepto");
-
-            // Filas
-            foreach (var f in facturas)
-            {
-                sb.AppendLine(
-                    $"{f.Numero};" +
-                    $"{(f.Proveedor != null ? f.Proveedor.Nombre : "")};" +
-                    $"{f.Fecha:dd/MM/yyyy};" +
-                    $"{(f.FechaVencimiento.HasValue ? f.FechaVencimiento.Value.ToString("dd/MM/yyyy") : "")};" +
-                    $"{f.BaseImponible};" +
-                    $"{f.PorcentajeIva}%;" +
-                    $"{f.CuotaIva};" +
-                    $"{f.Total};" +
-                    $"{f.Estado};" +
-                    $"{f.Concepto ?? ""}"
-                );
-            }
-
-            var bytes = System.Text.Encoding.UTF8.GetBytes(sb.ToString());
-            var nombreArchivo = $"facturas_{DateTime.UtcNow:yyyyMMdd}.csv";
-
-            return File(bytes, "text/csv", nombreArchivo);
-        }
-
         // CU15 — Adjuntar documento a una factura (PDF o imagen)
         // POST api/facturas/{id}/documento
         [ApiExplorerSettings(IgnoreApi = true)]

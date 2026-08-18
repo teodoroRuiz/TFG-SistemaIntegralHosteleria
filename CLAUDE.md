@@ -112,7 +112,7 @@ Users, Negocios, UsuariosNegocio, Articulos, MovimientosInventario, Proveedores,
 | Inventario completo | ✓ | ✓ | |
 | Proveedores | ✓ | ✓ | |
 | Facturas (ver) | ✓ | ✓ | |
-| Facturas (exportar CSV/PDF) | ✓ | | |
+| Facturas (exportar PDF) | ✓ | | |
 | Personal (gestión) | ✓ | ✓ | |
 | Disponibilidad propia | ✓ | ✓ | ✓ |
 | Agenda completa | ✓ | ✓ | |

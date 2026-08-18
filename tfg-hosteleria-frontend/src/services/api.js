@@ -103,7 +103,6 @@ export const facturasService = {
   delete: (id) => api.delete(`/facturas/${id}`),
   proximasVencer: (dias = 7) => api.get(`/facturas/proximas-vencer?dias=${dias}`),
   resumenIva: () => api.get('/facturas/resumen-iva'),
-  exportarCsv: () => `${BASE_URL}/facturas/exportar-csv`,
   getDocumentoUrl: (id) => `${BASE_URL}/facturas/${id}/documento`,
   subirDocumento: async (id, archivo) => {
     const token = getToken()

@@ -221,19 +221,6 @@ export default function Facturas({ user }) {
     catch (err) { alert(err.message) }
   }
 
-  const exportarCsv = () => {
-    const token = localStorage.getItem('token')
-    const url = facturasService.exportarCsv()
-    fetch(url, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.blob())
-      .then(blob => {
-        const a = document.createElement('a')
-        a.href = URL.createObjectURL(blob)
-        a.download = `facturas_${new Date().toISOString().substring(0, 10)}.csv`
-        a.click()
-      })
-  }
-
   const descargarPdf = () => {
     let seleccionadas
     if (pdfFiltro === 'personalizada') {
@@ -291,12 +278,6 @@ export default function Facturas({ user }) {
             <button onClick={abrirPdf}
               className="text-sm px-4 py-2.5 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors whitespace-nowrap">
               📄 Descargar PDF
-            </button>
-          )}
-          {esPropietario && (
-            <button onClick={exportarCsv}
-              className="text-sm px-4 py-2.5 rounded-xl border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4] transition-colors whitespace-nowrap">
-              📊 Exportar CSV
             </button>
           )}
           {puedeGestionar && (
