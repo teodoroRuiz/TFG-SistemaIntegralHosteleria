@@ -626,7 +626,7 @@ export default function Facturas({ user }) {
                 {(detalle.documentoUrl ?? detalle.DocumentoUrl) ? (
                   <div className="flex items-center gap-3">
                     <a
-                      href={`http://localhost:5217/api/facturas/${detalle.id ?? detalle.Id}/documento`}
+                      href={facturasService.getDocumentoUrl(detalle.id ?? detalle.Id)}
                       target="_blank"
                       rel="noreferrer"
                       className="text-xs px-3 py-1.5 rounded-lg bg-[#FDF0EB] text-[#C2714F] hover:bg-[#FADDD1] transition-colors"

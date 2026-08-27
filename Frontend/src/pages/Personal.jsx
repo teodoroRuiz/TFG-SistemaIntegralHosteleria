@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { disponibilidadService, empleadosService, turnosService } from '../services/api'
+import { authService, disponibilidadService, empleadosService, turnosService } from '../services/api'
 
 function Modal({ titulo, onClose, children, wide }) {
   return (
@@ -126,20 +126,13 @@ export default function Personal({ user }) {
           activo: true,
         })
       } else {
-        const token = localStorage.getItem('token')
-        const res = await fetch('http://localhost:5217/api/auth/crear-empleado', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({
-            nombre: formEmpleado.nombre, apellidos: formEmpleado.apellidos,
-            email: formEmpleado.email, password: formEmpleado.password,
-            role: formEmpleado.role, telefono: formEmpleado.telefono,
-            dni: formEmpleado.dni,
-            fechaAlta: formEmpleado.fechaAlta ? new Date(formEmpleado.fechaAlta).toISOString() : null,
-          }),
+        await authService.crearEmpleado({
+          nombre: formEmpleado.nombre, apellidos: formEmpleado.apellidos,
+          email: formEmpleado.email, password: formEmpleado.password,
+          role: formEmpleado.role, telefono: formEmpleado.telefono,
+          dni: formEmpleado.dni,
+          fechaAlta: formEmpleado.fechaAlta ? new Date(formEmpleado.fechaAlta).toISOString() : null,
         })
-        const data = await res.json()
-        if (!res.ok) throw new Error(data?.message || data?.mensaje || 'Error al crear empleado')
       }
       await cargar()
       setModalEmpleado(false)

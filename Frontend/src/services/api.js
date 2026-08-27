@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost:5217/api'
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5217/api'
 
 function getToken() {
   return localStorage.getItem('token')
@@ -45,6 +45,7 @@ export const authService = {
   register: (data) => api.post('/auth/register', data),
   me: () => api.get('/auth/me'),
   seleccionarNegocio: (negocioId) => api.post('/auth/seleccionar-negocio', negocioId),
+  crearEmpleado: (data) => api.post('/auth/crear-empleado', data),
 }
 
 export const negociosService = {
