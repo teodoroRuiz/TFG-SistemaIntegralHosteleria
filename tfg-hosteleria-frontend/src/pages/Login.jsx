@@ -35,7 +35,6 @@ export default function Login({ onLogin, onNecesitaNegocio, onVolver }) {
     <div className="min-h-screen bg-[#2B211C] flex items-center justify-center px-4">
       <div className="w-full max-w-md">
 
-        {/* Logo / cabecera */}
         <div className="text-center mb-10">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-[#E8935F] rounded-2xl mb-4">
             <span className="text-[#2B211C] text-2xl">🍽</span>
@@ -44,7 +43,6 @@ export default function Login({ onLogin, onNecesitaNegocio, onVolver }) {
           <p className="text-[#B8ACA3] text-sm mt-1">Sistema de gestión para tu negocio</p>
         </div>
 
-        {/* Tarjeta formulario */}
         <div className="bg-white rounded-2xl border border-[#E7E5E4] p-8 shadow-sm">
           <h2 className="text-lg font-medium text-[#1C1917] mb-6">Iniciar sesión</h2>
 

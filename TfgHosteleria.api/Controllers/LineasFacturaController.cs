@@ -25,7 +25,6 @@ namespace TfgHosteleria.Api.Controllers
             return int.TryParse(valor, out var id) ? id : null;
         }
 
-        // GET api/facturas/{facturaId}/lineas
         [HttpGet]
         public async Task<ActionResult> ObtenerLineas(int facturaId)
         {
@@ -53,7 +52,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(lineas);
         }
 
-        // POST api/facturas/{facturaId}/lineas
         [HttpPost]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> AgregarLinea(int facturaId, CrearLineaFacturaDto dto)
@@ -88,7 +86,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(new { mensaje = "Línea agregada correctamente.", linea.Id, linea.Subtotal });
         }
 
-        // DELETE api/facturas/{facturaId}/lineas/{lineaId}
         [HttpDelete("{lineaId}")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> EliminarLinea(int facturaId, int lineaId)

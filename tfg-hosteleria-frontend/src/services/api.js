@@ -1,6 +1,5 @@
 const BASE_URL = 'http://localhost:5217/api'
 
-
 function getToken() {
   return localStorage.getItem('token')
 }
@@ -41,7 +40,6 @@ export const api = {
   delete: (endpoint) => request(endpoint, { method: 'DELETE' }),
 }
 
-// Auth
 export const authService = {
   login: (email, password) => api.post('/auth/login', { email, password }),
   register: (data) => api.post('/auth/register', data),
@@ -49,7 +47,6 @@ export const authService = {
   seleccionarNegocio: (negocioId) => api.post('/auth/seleccionar-negocio', negocioId),
 }
 
-// Negocios
 export const negociosService = {
   misNegocios: () => api.get('/negocios/mis-negocios'),
   create: (data) => api.post('/negocios', data),
@@ -57,7 +54,6 @@ export const negociosService = {
   delete: (id) => api.delete(`/negocios/${id}`),
 }
 
-// Artículos
 export const articulosService = {
   getAll: () => api.get('/articulos'),
   getById: (id) => api.get(`/articulos/${id}`),
@@ -68,14 +64,12 @@ export const articulosService = {
   reposicion: () => api.get('/articulos/reposicion'),
 }
 
-// Movimientos inventario
 export const movimientosService = {
   getAll: () => api.get('/movimientosinventario'),
   getByArticulo: (id) => api.get(`/movimientosinventario/articulo/${id}`),
   create: (data) => api.post('/movimientosinventario', data),
 }
 
-// Proveedores
 export const proveedoresService = {
   getAll: () => api.get('/proveedores'),
   getById: (id) => api.get(`/proveedores/${id}`),
@@ -85,7 +79,6 @@ export const proveedoresService = {
   historialCompras: (id) => api.get(`/proveedores/${id}/historial-compras`),
 }
 
-// Artículo-Proveedor
 export const articuloProveedorService = {
   getAll: () => api.get('/articulosproveedor'),
   getByArticulo: (id) => api.get(`/articulosproveedor/articulo/${id}`),
@@ -94,7 +87,6 @@ export const articuloProveedorService = {
   delete: (id) => api.delete(`/articulosproveedor/${id}`),
 }
 
-// Facturas
 export const facturasService = {
   getAll: () => api.get('/facturas'),
   getById: (id) => api.get(`/facturas/${id}`),
@@ -119,7 +111,6 @@ export const facturasService = {
   },
 }
 
-// Empleados
 export const empleadosService = {
   getAll: () => api.get('/empleados'),
   getById: (id) => api.get(`/empleados/${id}`),
@@ -128,7 +119,6 @@ export const empleadosService = {
   delete: (id) => api.delete(`/empleados/${id}`),
 }
 
-// Turnos
 export const turnosService = {
   getAll: (params = '') => api.get(`/turnos${params}`),
   create: (data) => api.post('/turnos', data),
@@ -137,14 +127,12 @@ export const turnosService = {
   sinAsignar: () => api.get('/turnos/sin-asignar'),
 }
 
-// Disponibilidad
 export const disponibilidadService = {
   getByEmpleado: (id) => api.get(`/disponibilidad/empleado/${id}`),
   create: (data) => api.post('/disponibilidad', data),
   delete: (id) => api.delete(`/disponibilidad/${id}`),
 }
 
-// Eventos
 export const eventosService = {
   getAll: (params = '') => api.get(`/eventos${params}`),
   getById: (id) => api.get(`/eventos/${id}`),
@@ -153,7 +141,6 @@ export const eventosService = {
   delete: (id) => api.delete(`/eventos/${id}`),
 }
 
-// Tareas
 export const tareasService = {
   getAll: (params = '') => api.get(`/tareas${params}`),
   getById: (id) => api.get(`/tareas/${id}`),
@@ -162,7 +149,6 @@ export const tareasService = {
   delete: (id) => api.delete(`/tareas/${id}`),
 }
 
-// Notificaciones
 export const notificacionesService = {
   getAll: (soloNoLeidas = false) =>
     api.get(`/notificaciones${soloNoLeidas ? '?soloNoLeidas=true' : ''}`),
@@ -172,7 +158,6 @@ export const notificacionesService = {
   delete: (id) => api.delete(`/notificaciones/${id}`),
 }
 
-// Estadísticas
 export const estadisticasService = {
   dashboard: () => api.get('/estadisticas/dashboard'),
   gastosPorPeriodo: (params = '') => api.get(`/estadisticas/gastos-por-periodo${params}`),

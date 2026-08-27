@@ -31,7 +31,6 @@ export default function App() {
   }
 
   const handleNecesitaNegocio = (data) => {
-    // Token provisional (sin negocioId) para poder llamar a /api/negocios y /api/auth/seleccionar-negocio
     localStorage.setItem('token', data.token)
     setAuthPendienteNegocio(data)
   }
@@ -51,8 +50,6 @@ export default function App() {
   }
 
   const handleCambioNegocioResuelto = (userData, token) => {
-    // Cambia el negocio activo sin cerrar sesión: recargamos para que todas
-    // las páginas vuelvan a pedir sus datos ya filtrados por el nuevo negocio.
     localStorage.setItem('token', token)
     localStorage.setItem('user', JSON.stringify(userData))
     window.location.reload()

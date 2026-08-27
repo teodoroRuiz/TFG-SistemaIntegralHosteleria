@@ -24,7 +24,6 @@ namespace TfgHosteleria.Api.Controllers
             return int.TryParse(valor, out var id) ? id : null;
         }
 
-        // GET api/notificaciones
         [HttpGet]
         public async Task<ActionResult> ObtenerNotificaciones([FromQuery] bool? soloNoLeidas)
         {
@@ -41,7 +40,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(notificaciones);
         }
 
-        // PUT api/notificaciones/{id}/leer
         [HttpPut("{id}/leer")]
         public async Task<ActionResult> MarcarComoLeida(int id)
         {
@@ -58,7 +56,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(new { mensaje = "Notificación marcada como leída." });
         }
 
-        // PUT api/notificaciones/leer-todas
         [HttpPut("leer-todas")]
         public async Task<ActionResult> MarcarTodasComoLeidas()
         {
@@ -73,7 +70,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(new { mensaje = $"{pendientes.Count} notificaciones marcadas como leídas." });
         }
 
-        // DELETE api/notificaciones/{id}
         [HttpDelete("{id}")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> EliminarNotificacion(int id)
@@ -91,8 +87,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(new { mensaje = "Notificación eliminada." });
         }
 
-        // POST api/notificaciones/generar
-        // Genera alertas automáticas según el estado actual del sistema
         [HttpPost("generar")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> GenerarAlertas()
@@ -100,7 +94,6 @@ namespace TfgHosteleria.Api.Controllers
             var negocioId = ObtenerNegocioId();
             var nuevas = new List<Notificacion>();
 
-            // Stock bajo
             var articulosStockBajo = await _contexto.Articulos
                 .Where(a => a.NegocioId == negocioId && a.Activo && a.StockActual <= a.StockMinimo)
                 .ToListAsync();
@@ -125,7 +118,6 @@ namespace TfgHosteleria.Api.Controllers
                     });
             }
 
-            // Facturas próximas a vencer (7 días)
             var limite = DateTime.UtcNow.AddDays(7);
             var facturasProximas = await _contexto.Facturas
                 .Where(f => f.NegocioId == negocioId
@@ -155,7 +147,6 @@ namespace TfgHosteleria.Api.Controllers
                     });
             }
 
-            // Turnos sin asignar próximos
             var turnosSinAsignar = await _contexto.Turnos
                 .Where(t => t.NegocioId == negocioId && t.EmpleadoId == null && t.Fecha >= DateTime.UtcNow.Date)
                 .ToListAsync();
@@ -180,7 +171,6 @@ namespace TfgHosteleria.Api.Controllers
                     });
             }
 
-            // Tareas vencidas
             var tareasVencidas = await _contexto.Tareas
                 .Where(t => t.NegocioId == negocioId
                          && t.Activo

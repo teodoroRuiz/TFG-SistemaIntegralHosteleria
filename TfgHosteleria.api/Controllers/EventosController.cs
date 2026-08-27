@@ -25,7 +25,6 @@ namespace TfgHosteleria.Api.Controllers
             return int.TryParse(valor, out var id) ? id : null;
         }
 
-        // GET api/eventos
         [HttpGet]
         public async Task<ActionResult> ObtenerEventos(
             [FromQuery] DateTime? desde,
@@ -44,7 +43,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(eventos);
         }
 
-        // GET api/eventos/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult> ObtenerEventoPorId(int id)
         {
@@ -58,7 +56,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(evento);
         }
 
-        // POST api/eventos
         [HttpPost]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> CrearEvento(CrearEventoDto dto)
@@ -88,7 +85,6 @@ namespace TfgHosteleria.Api.Controllers
                 new { mensaje = "Evento creado correctamente.", evento.Id });
         }
 
-        // PUT api/eventos/{id}
         [HttpPut("{id}")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ActualizarEvento(int id, ActualizarEventoDto dto)
@@ -116,7 +112,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(new { mensaje = "Evento actualizado correctamente." });
         }
 
-        // DELETE api/eventos/{id}
         [HttpDelete("{id}")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> EliminarEvento(int id)

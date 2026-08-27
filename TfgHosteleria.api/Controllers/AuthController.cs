@@ -86,8 +86,6 @@ namespace TfgHosteleria.Api.Controllers
                 return Unauthorized(new { message = "Usuario inactivo." });
             }
 
-            // ── LÓGICA MULTI-NEGOCIO ──────────────────────────────────────
-
             if (user.Role == Roles.Propietario)
             {
                 var negocios = await _context.Negocios
@@ -97,8 +95,6 @@ namespace TfgHosteleria.Api.Controllers
 
                 if (negocios.Count == 0)
                 {
-                    // Propietario sin negocios todavía: el frontend debe ofrecer crear uno.
-                    // Se genera un token "provisional" sin negocioId para poder llamar a /api/negocios.
                     var tokenProvisional = _tokenService.CreateToken(user);
 
                     return Ok(new AuthResponseDto
@@ -125,7 +121,6 @@ namespace TfgHosteleria.Api.Controllers
                     });
                 }
 
-                // Varios negocios: token provisional (sin negocioId) + lista para elegir
                 var tokenSeleccion = _tokenService.CreateToken(user);
 
                 return Ok(new AuthResponseDto
@@ -140,7 +135,6 @@ namespace TfgHosteleria.Api.Controllers
             }
             else
             {
-                // Encargado / Empleado: tienen exactamente un negocio asignado en UsuariosNegocio
                 var asignacion = await _context.UsuariosNegocio
                     .FirstOrDefaultAsync(un => un.UserId == user.Id);
 

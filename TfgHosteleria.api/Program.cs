@@ -10,10 +10,6 @@ using TfgHosteleria.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// =============================
-// SERVICIOS
-// =============================
-
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
@@ -51,16 +47,13 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// DB
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Servicios propios
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddHostedService<RecordatoriosService>();
 
-// CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
@@ -71,10 +64,6 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod();
     });
 });
-
-// =============================
-// JWT
-// =============================
 
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 var key = jwtSettings["Key"] ?? throw new Exception("JWT Key no configurada");
@@ -99,10 +88,6 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
-// =============================
-// APP
-// =============================
-
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -111,15 +96,12 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-// Puedes dejarla o comentarla si sigues en http local
 app.UseHttpsRedirection();
 
 app.UseCors("AllowFrontend");
 
-// Archivos estáticos de wwwroot
 app.UseStaticFiles();
 
-// Exponer carpeta Uploads (documentos adjuntos a facturas)
 var uploadsPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads");
 if (!Directory.Exists(uploadsPath))
     Directory.CreateDirectory(uploadsPath);

@@ -26,11 +26,9 @@ const estadoTareaLabel = { pendiente: 'Pendiente', en_progreso: 'En progreso', c
 const eventoVacio = { titulo: '', descripcion: '', fechaInicio: '', fechaFin: '', esRecurrente: false, reglaRecurrencia: '' }
 const tareaVacia = { titulo: '', descripcion: '', fechaLimite: '', empleadoId: '' }
 
-// ── Utilidades calendario ──────────────────────────────────────
 function getDiasDelMes(year, month) {
-  const primer = new Date(year, month, 1).getDay() // 0=Dom
+  const primer = new Date(year, month, 1).getDay()
   const diasMes = new Date(year, month + 1, 0).getDate()
-  // Ajustar para que semana empiece en Lunes (0=Lun)
   const offset = (primer + 6) % 7
   const celdas = []
   for (let i = 0; i < offset; i++) celdas.push(null)
@@ -41,7 +39,6 @@ function getDiasDelMes(year, month) {
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
 const DIAS_SEMANA = ['L','M','X','J','V','S','D']
 
-// Componente Calendario mensual
 function CalendarioMensual({ eventos, tareas }) {
   const hoy = new Date()
   const [year, setYear] = useState(hoy.getFullYear())
@@ -53,7 +50,6 @@ function CalendarioMensual({ eventos, tareas }) {
   const prevMes = () => { if (month === 0) { setMonth(11); setYear(y => y - 1) } else setMonth(m => m - 1); setDiaSeleccionado(null) }
   const nextMes = () => { if (month === 11) { setMonth(0); setYear(y => y + 1) } else setMonth(m => m + 1); setDiaSeleccionado(null) }
 
-  // Obtener eventos y tareas que caen en un día concreto
   const getItemsDia = (dia) => {
     if (!dia) return []
     const fecha = new Date(year, month, dia)
@@ -73,21 +69,18 @@ function CalendarioMensual({ eventos, tareas }) {
 
   return (
     <div className="bg-white rounded-2xl border border-[#E7E5E4] overflow-hidden">
-      {/* Cabecera navegación */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-[#E7E5E4]">
         <button onClick={prevMes} className="text-[#78716C] hover:text-[#1C1917] text-lg px-2 py-1 rounded-lg hover:bg-[#F5F5F4] transition-colors">‹</button>
         <h3 className="text-sm font-semibold text-[#1C1917]">{MESES[month]} {year}</h3>
         <button onClick={nextMes} className="text-[#78716C] hover:text-[#1C1917] text-lg px-2 py-1 rounded-lg hover:bg-[#F5F5F4] transition-colors">›</button>
       </div>
 
-      {/* Días de semana */}
       <div className="grid grid-cols-7 border-b border-[#E7E5E4]">
         {DIAS_SEMANA.map(d => (
           <div key={d} className="text-center text-xs text-[#A8A29E] py-2 font-medium">{d}</div>
         ))}
       </div>
 
-      {/* Celdas */}
       <div className="grid grid-cols-7">
         {dias.map((dia, i) => {
           const items = dia ? getItemsDia(dia) : null
@@ -109,7 +102,6 @@ function CalendarioMensual({ eventos, tareas }) {
                     ${hoyFlag ? 'bg-[#C2714F] text-white' : selFlag ? 'text-[#C2714F] font-semibold' : 'text-[#57534E]'}`}>
                     {dia}
                   </span>
-                  {/* Indicadores */}
                   {totalItems > 0 && (
                     <div className="flex flex-wrap gap-0.5 mt-0.5">
                       {items.eventos.slice(0, 2).map((e, j) => (
@@ -136,7 +128,6 @@ function CalendarioMensual({ eventos, tareas }) {
         })}
       </div>
 
-      {/* Panel detalle día seleccionado */}
       {diaSeleccionado && itemsDiaSeleccionado && (
         <div className="px-5 py-4 border-t border-[#E7E5E4] bg-[#FAFAF7]">
           <p className="text-xs font-semibold text-[#57534E] mb-3">
@@ -183,7 +174,6 @@ function CalendarioMensual({ eventos, tareas }) {
         </div>
       )}
 
-      {/* Leyenda */}
       <div className="flex items-center gap-4 px-5 py-3 border-t border-[#E7E5E4]">
         <div className="flex items-center gap-1.5 text-xs text-[#78716C]">
           <span className="w-3 h-1 rounded-full bg-[#C2714F] block" /> Eventos
@@ -345,7 +335,6 @@ export default function Agenda({ user }) {
         <h2 className="text-2xl font-semibold text-[#1C1917]">Agenda</h2>
       </div>
 
-      {/* Tabs — ahora incluye Calendario */}
       <div className="flex gap-1 bg-[#F5F5F4] p-1 rounded-xl w-fit">
         {['calendario', 'eventos', 'tareas'].map(t => (
           <button key={t} onClick={() => setTab(t)}
@@ -356,7 +345,6 @@ export default function Agenda({ user }) {
         ))}
       </div>
 
-      {/* ── TAB CALENDARIO ── */}
       {tab === 'calendario' && (
         <div className="space-y-4">
           <div className="flex gap-2 justify-end">
@@ -373,7 +361,6 @@ export default function Agenda({ user }) {
         </div>
       )}
 
-      {/* ── TAB EVENTOS ── */}
       {tab === 'eventos' && (
         <div className="space-y-4">
           <div className="flex justify-end">
@@ -431,7 +418,6 @@ export default function Agenda({ user }) {
         </div>
       )}
 
-      {/* ── TAB TAREAS ── */}
       {tab === 'tareas' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-3">
@@ -503,7 +489,6 @@ export default function Agenda({ user }) {
         </div>
       )}
 
-      {/* Modal evento */}
       {modalEvento && (
         <Modal titulo={seleccionado ? 'Editar evento' : 'Nuevo evento'} onClose={() => setModalEvento(false)}>
           <div className="space-y-3">
@@ -561,7 +546,6 @@ export default function Agenda({ user }) {
         </Modal>
       )}
 
-      {/* Modal tarea */}
       {modalTarea && (
         <Modal titulo={seleccionado ? 'Editar tarea' : 'Nueva tarea'} onClose={() => setModalTarea(false)}>
           <div className="space-y-3">

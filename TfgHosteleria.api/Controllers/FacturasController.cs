@@ -25,7 +25,6 @@ namespace TfgHosteleria.Api.Controllers
             return int.TryParse(valor, out var id) ? id : null;
         }
 
-        // GET api/facturas
         [HttpGet]
         public async Task<ActionResult> ObtenerFacturas()
         {
@@ -58,7 +57,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(facturas);
         }
 
-        // GET api/facturas/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult> ObtenerFacturaPorId(int id)
         {
@@ -102,7 +100,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(factura);
         }
 
-        // POST api/facturas
         [HttpPost]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> CrearFactura(CrearFacturaDto dto)
@@ -139,7 +136,6 @@ namespace TfgHosteleria.Api.Controllers
                 NegocioId = negocioId
             };
 
-            // Procesar líneas si las hay
             foreach (var lineaDto in dto.Lineas)
             {
                 if (lineaDto.ArticuloId.HasValue)
@@ -174,7 +170,6 @@ namespace TfgHosteleria.Api.Controllers
             });
         }
 
-        // PUT api/facturas/{id}
         [HttpPut("{id}")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ActualizarFactura(int id, ActualizarFacturaDto dto)
@@ -216,7 +211,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(new { mensaje = "Factura actualizada correctamente." });
         }
 
-        // DELETE api/facturas/{id}
         [HttpDelete("{id}")]
         [Authorize(Roles = Roles.Propietario)]
         public async Task<ActionResult> EliminarFactura(int id)
@@ -234,7 +228,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(new { mensaje = "Factura eliminada correctamente." });
         }
 
-        // GET api/facturas/proximas-vencer
         [HttpGet("proximas-vencer")]
         public async Task<ActionResult> ObtenerProximasVencer([FromQuery] int dias = 7)
         {
@@ -264,7 +257,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(facturas);
         }
 
-        // GET api/facturas/resumen-iva
         [HttpGet("resumen-iva")]
         [Authorize(Roles = Roles.Propietario)]
         public async Task<ActionResult> ObtenerResumenIva(
@@ -293,8 +285,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(resumen);
         }
 
-        // CU15 — Adjuntar documento a una factura (PDF o imagen)
-        // POST api/facturas/{id}/documento
         [ApiExplorerSettings(IgnoreApi = true)]
         [HttpPost("{id}/documento")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
@@ -310,23 +300,19 @@ namespace TfgHosteleria.Api.Controllers
             if (archivo == null || archivo.Length == 0)
                 return BadRequest(new { mensaje = "No se ha enviado ningún archivo." });
 
-            // Solo permitimos PDF e imágenes
             var extensionesPermitidas = new[] { ".pdf", ".jpg", ".jpeg", ".png" };
             var extension = Path.GetExtension(archivo.FileName).ToLower();
 
             if (!extensionesPermitidas.Contains(extension))
                 return BadRequest(new { mensaje = "Solo se permiten archivos PDF, JPG o PNG." });
 
-            // Tamaño máximo 10MB
             if (archivo.Length > 10 * 1024 * 1024)
                 return BadRequest(new { mensaje = "El archivo no puede superar los 10MB." });
 
-            // Carpeta de almacenamiento
             var carpeta = Path.Combine(Directory.GetCurrentDirectory(), "Uploads", "Facturas");
             if (!Directory.Exists(carpeta))
                 Directory.CreateDirectory(carpeta);
 
-            // Nombre único para evitar colisiones
             var nombreArchivo = $"factura_{id}_{DateTime.UtcNow:yyyyMMddHHmmss}{extension}";
             var rutaCompleta = Path.Combine(carpeta, nombreArchivo);
 
@@ -335,7 +321,6 @@ namespace TfgHosteleria.Api.Controllers
                 await archivo.CopyToAsync(stream);
             }
 
-            // Guardar la ruta relativa en la factura
             factura.DocumentoUrl = $"/uploads/facturas/{nombreArchivo}";
             await _contexto.SaveChangesAsync();
 
@@ -346,7 +331,6 @@ namespace TfgHosteleria.Api.Controllers
             });
         }
 
-        // GET api/facturas/{id}/documento — Descargar el documento
         [HttpGet("{id}/documento")]
         [AllowAnonymous]
         public async Task<ActionResult> DescargarDocumento(int id)

@@ -23,7 +23,6 @@ const empleadoVacio = {
 }
 const turnoVacio = { empleadoId: '', fecha: '', horaInicio: '', horaFin: '', notas: '' }
 
-// Avatar del empleado (iniciales)
 function AvatarEmpleado({ nombre, apellidos, size = 'md' }) {
   const iniciales = ((nombre?.[0] ?? '') + (apellidos?.[0] ?? '')).toUpperCase()
   const sz = size === 'lg' ? 'w-16 h-16 text-lg' : 'w-10 h-10 text-sm'
@@ -224,7 +223,6 @@ export default function Personal({ user }) {
         </div>
       )}
 
-      {/* TAB EMPLEADOS */}
       {tab === 'empleados' && (
         <div className="space-y-4">
           <div className="flex justify-end">
@@ -299,7 +297,6 @@ export default function Personal({ user }) {
         </div>
       )}
 
-      {/* TAB TURNOS */}
       {tab === 'turnos' && !esEmpleado && (
         <div className="space-y-4">
           <div className="flex justify-end">
@@ -359,7 +356,6 @@ export default function Personal({ user }) {
         </div>
       )}
 
-      {/* Modal empleado */}
       {modalEmpleado && (
         <Modal titulo={seleccionado ? 'Editar empleado' : 'Nuevo empleado'} onClose={() => setModalEmpleado(false)}>
           <div className="space-y-3">
@@ -424,7 +420,6 @@ export default function Personal({ user }) {
         </Modal>
       )}
 
-      {/* Modal turno */}
       {modalTurno && (
         <Modal titulo="Nuevo turno" onClose={() => setModalTurno(false)}>
           <div className="space-y-3">
@@ -478,7 +473,6 @@ export default function Personal({ user }) {
         </Modal>
       )}
 
-      {/* Modal ver disponibilidad */}
       {modalVerDisponibilidad && seleccionado && (
         <Modal titulo={`Disponibilidad — ${seleccionado.nombre ?? seleccionado.Nombre}`} onClose={() => setModalVerDisponibilidad(false)}>
           <div className="space-y-3">
@@ -510,7 +504,6 @@ export default function Personal({ user }) {
         </Modal>
       )}
 
-      {/* Modal añadir disponibilidad */}
       {modalDisponibilidad && seleccionado && (
         <Modal titulo="Añadir disponibilidad" onClose={() => setModalDisponibilidad(false)}>
           <div className="space-y-3">

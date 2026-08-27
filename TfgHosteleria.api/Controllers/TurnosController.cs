@@ -25,7 +25,6 @@ namespace TfgHosteleria.Api.Controllers
             return int.TryParse(valor, out var id) ? id : null;
         }
 
-        // GET api/turnos
         [HttpGet]
         public async Task<ActionResult> ObtenerTurnos(
             [FromQuery] DateTime? desde,
@@ -64,7 +63,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(turnos);
         }
 
-        // GET api/turnos/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult> ObtenerTurnoPorId(int id)
         {
@@ -79,7 +77,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(turno);
         }
 
-        // POST api/turnos
         [HttpPost]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> CrearTurno(CrearTurnoDto dto)
@@ -95,7 +92,6 @@ namespace TfgHosteleria.Api.Controllers
                 if (!empleadoExiste)
                     return NotFound(new { mensaje = "El empleado no existe." });
 
-                // Validar conflicto de solapamiento
                 var conflicto = await _contexto.Turnos.AnyAsync(t =>
                     t.EmpleadoId == dto.EmpleadoId &&
                     t.NegocioId == negocioId &&
@@ -125,7 +121,6 @@ namespace TfgHosteleria.Api.Controllers
                 new { mensaje = "Turno creado correctamente.", turno.Id });
         }
 
-        // PUT api/turnos/{id}
         [HttpPut("{id}")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ActualizarTurno(int id, ActualizarTurnoDto dto)
@@ -170,7 +165,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(new { mensaje = "Turno actualizado correctamente." });
         }
 
-        // DELETE api/turnos/{id}
         [HttpDelete("{id}")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> EliminarTurno(int id)
@@ -188,7 +182,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(new { mensaje = "Turno eliminado correctamente." });
         }
 
-        // GET api/turnos/sin-asignar
         [HttpGet("sin-asignar")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerTurnosSinAsignar()

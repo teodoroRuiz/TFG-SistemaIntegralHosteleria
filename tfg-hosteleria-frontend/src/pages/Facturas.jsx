@@ -289,7 +289,6 @@ export default function Facturas({ user }) {
         </div>
       </div>
 
-      {/* Resumen */}
       <div className="grid grid-cols-3 gap-4">
         <div className="bg-white rounded-2xl border border-[#E7E5E4] p-6" style={{ borderLeft: '4px solid #C2714F' }}>
           <p className="text-sm text-[#78716C] mb-1">Total facturas</p>
@@ -309,7 +308,6 @@ export default function Facturas({ user }) {
         </div>
       </div>
 
-      {/* Filtros */}
       <div className="flex gap-3 flex-wrap">
         <input type="text" placeholder="Buscar factura, proveedor, concepto..."
           value={busqueda} onChange={e => setBusqueda(e.target.value)}
@@ -341,7 +339,6 @@ export default function Facturas({ user }) {
         )}
       </div>
 
-      {/* Tabla */}
       {loading ? (
         <p className="text-sm text-[#78716C]">Cargando...</p>
       ) : (
@@ -396,7 +393,6 @@ export default function Facturas({ user }) {
         </div>
       )}
 
-      {/* ── MODAL PDF ── */}
       {modalPdf && (
         <Modal titulo="Descargar PDF de facturas" onClose={() => setModalPdf(false)}>
           <div className="space-y-4">
@@ -474,7 +470,6 @@ export default function Facturas({ user }) {
         </Modal>
       )}
 
-      {/* Modal formulario */}
       {modalForm && (
         <Modal titulo={seleccionada ? 'Editar factura' : 'Nueva factura'} onClose={() => setModalForm(false)}>
           <div className="space-y-3">
@@ -557,7 +552,6 @@ export default function Facturas({ user }) {
         </Modal>
       )}
 
-      {/* Modal detalle */}
       {modalDetalle && seleccionada && (
         <Modal titulo={`Factura ${seleccionada.numero ?? seleccionada.Numero}`} onClose={() => setModalDetalle(false)} wide>
           {!detalle ? (
@@ -627,7 +621,6 @@ export default function Facturas({ user }) {
                 </div>
               </div>
 
-              {/* Documento adjunto */}
               <div className="border-t border-[#E7E5E4] pt-3">
                 <p className="text-xs font-medium text-[#57534E] mb-2">Documento adjunto</p>
                 {(detalle.documentoUrl ?? detalle.DocumentoUrl) ? (

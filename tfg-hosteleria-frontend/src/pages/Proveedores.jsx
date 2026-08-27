@@ -216,7 +216,6 @@ export default function Proveedores({ user }) {
         </div>
       )}
 
-      {/* Modal formulario */}
       {modalForm && (
         <Modal titulo={seleccionado ? 'Editar proveedor' : 'Nuevo proveedor'} onClose={() => setModalForm(false)}>
           <div className="space-y-3">
@@ -249,7 +248,6 @@ export default function Proveedores({ user }) {
         </Modal>
       )}
 
-      {/* Modal detalle / historial */}
       {modalDetalle && seleccionado && (
         <Modal titulo={`Historial — ${seleccionado.nombre ?? seleccionado.Nombre}`} onClose={() => setModalDetalle(false)}>
           {!detalle ? (
@@ -274,7 +272,6 @@ export default function Proveedores({ user }) {
               </div>
 
 
-              {/* Entradas de artículos */}
               <div>
                 <p className="text-xs font-medium text-[#57534E] mb-2">Entradas de artículos</p>
                 {(detalle.historial.movimientos ?? detalle.historial.Movimientos ?? []).length === 0 ? (
@@ -290,7 +287,6 @@ export default function Proveedores({ user }) {
                 )}
               </div>
 
-              {/* Últimas facturas */}
               {(detalle.historial.facturas ?? detalle.historial.Facturas ?? []).length > 0 && (
                 <div>
                   <p className="text-xs font-medium text-[#57534E] mb-2">Últimas facturas</p>

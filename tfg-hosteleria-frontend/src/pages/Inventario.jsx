@@ -82,7 +82,6 @@ export default function Inventario({ user }) {
   const [historialFechaHasta, setHistorialFechaHasta] = useState('')
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
-  // ── Cesta de movimientos múltiples ───────────────────────────────────
   const [modalCesta, setModalCesta] = useState(false)
   const [cesta, setCesta] = useState([])
   const [cestaError, setCestaError] = useState('')
@@ -268,7 +267,6 @@ export default function Inventario({ user }) {
     }
   }
 
-  // ── Funciones de cesta ───────────────────────────────────────────────
   const agregarACesta = (art) => {
     const id = art.id ?? art.Id
     if (cesta.find(c => c.articuloId === id)) return
@@ -380,7 +378,6 @@ export default function Inventario({ user }) {
         </div>
       </div>
 
-      {/* Tabs */}
       <div className="flex gap-1 bg-[#F5F5F4] p-1 rounded-xl w-fit">
         <button
           onClick={() => setTabActiva('articulos')}
@@ -396,7 +393,6 @@ export default function Inventario({ user }) {
         </button>
       </div>
 
-      {/* TAB ARTÍCULOS */}
       {tabActiva === 'articulos' && (<>
       <div className="flex gap-3 flex-wrap">
         <input
@@ -419,7 +415,6 @@ export default function Inventario({ user }) {
       {loading ? (
         <p className="text-[#78716C] text-sm">Cargando...</p>
       ) : vistaCards ? (
-        /* ── Vista tarjetas ── */
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {articulosFiltrados.length === 0 ? (
             <p className="text-sm text-[#A8A29E]">No se encontraron artículos.</p>
@@ -504,7 +499,6 @@ export default function Inventario({ user }) {
           )}
         </div>
       ) : (
-        /* ── Vista tabla ── */
         <div className="bg-white rounded-2xl border border-[#E7E5E4] overflow-hidden">
           <table className="w-full text-sm">
             <thead>
@@ -600,12 +594,10 @@ export default function Inventario({ user }) {
           </table>
         </div>
       )}
-      </>) /* fin tab articulos */}
+      </>)}
 
-      {/* TAB HISTORIAL */}
       {tabActiva === 'historial' && (
         <div className="space-y-4">
-          {/* Filtros historial */}
           <div className="flex gap-3 flex-wrap">
             <input
               type="text"
@@ -723,7 +715,6 @@ export default function Inventario({ user }) {
         </div>
       )}
 
-      {/* Modal crear/editar */}
       {modalForm && (
         <Modal titulo={articuloSeleccionado ? 'Editar artículo' : 'Nuevo artículo'} onClose={() => setModalForm(false)}>
           <div className="space-y-3">
@@ -821,7 +812,6 @@ export default function Inventario({ user }) {
         </Modal>
       )}
 
-      {/* Modal movimiento */}
       {modalMovimiento && articuloSeleccionado && (
         <Modal titulo={`Movimiento — ${articuloSeleccionado.nombre ?? articuloSeleccionado.Nombre}`} onClose={() => setModalMovimiento(false)}>
           <div className="space-y-3">
@@ -866,7 +856,6 @@ export default function Inventario({ user }) {
         </Modal>
       )}
 
-      {/* Modal ver proveedores */}
       {modalProveedores && articuloSeleccionado && (
         <Modal titulo={`Proveedores — ${articuloSeleccionado.nombre ?? articuloSeleccionado.Nombre}`} onClose={() => setModalProveedores(false)}>
           <div className="space-y-3">
@@ -909,7 +898,6 @@ export default function Inventario({ user }) {
         </Modal>
       )}
 
-      {/* Modal asociar proveedor */}
       {modalAsociar && articuloSeleccionado && (
         <Modal titulo={`Asociar proveedor — ${articuloSeleccionado.nombre ?? articuloSeleccionado.Nombre}`} onClose={() => setModalAsociar(false)}>
           <div className="space-y-3">
@@ -950,7 +938,6 @@ export default function Inventario({ user }) {
           </div>
         </Modal>
       )}
-      {/* Modal cesta de movimientos múltiples */}
       {modalCesta && (
         <Modal titulo="🛒 Cesta de movimientos" onClose={() => setModalCesta(false)}>
           <div className="space-y-4">

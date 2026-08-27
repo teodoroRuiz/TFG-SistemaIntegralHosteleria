@@ -92,7 +92,6 @@ export default function Notificaciones() {
   return (
     <div className="space-y-5 max-w-3xl">
 
-      {/* Cabecera */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#FCEBEB] flex items-center justify-center text-xl shrink-0">🔔</div>
@@ -122,7 +121,6 @@ export default function Notificaciones() {
         </div>
       </div>
 
-      {/* Filtros */}
       <div className="flex gap-2">
         {[
           { key: 'todas', label: `Todas (${notificaciones.length})` },
@@ -142,7 +140,6 @@ export default function Notificaciones() {
         ))}
       </div>
 
-      {/* Lista */}
       {filtradas.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[#E7E5E4] p-12 text-center">
           <p className="text-4xl mb-3">🎉</p>
@@ -166,7 +163,6 @@ export default function Notificaciones() {
                 className={`bg-white rounded-2xl border border-[#E7E5E4] p-4 flex items-start gap-4 transition-all
                   ${leida ? 'opacity-60' : 'shadow-sm hover:shadow-md'}`}
               >
-                {/* Indicador no leída */}
                 <div className="mt-1 shrink-0">
                   {!leida
                     ? <div className="w-2 h-2 rounded-full bg-[#C2714F]" />
@@ -174,10 +170,8 @@ export default function Notificaciones() {
                   }
                 </div>
 
-                {/* Icono tipo */}
                 <div className={`text-xl shrink-0`}>{config.icono}</div>
 
-                {/* Contenido */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${config.color}`}>
@@ -195,7 +189,6 @@ export default function Notificaciones() {
                   <p className="text-sm text-[#1C1917]">{mensaje}</p>
                 </div>
 
-                {/* Acciones */}
                 <div className="flex gap-2 shrink-0">
                   {!leida && (
                     <button

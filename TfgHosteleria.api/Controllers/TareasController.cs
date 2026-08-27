@@ -25,7 +25,6 @@ namespace TfgHosteleria.Api.Controllers
             return int.TryParse(valor, out var id) ? id : null;
         }
 
-        // GET api/tareas
         [HttpGet]
         public async Task<ActionResult> ObtenerTareas(
             [FromQuery] string? estado,
@@ -60,7 +59,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(tareas);
         }
 
-        // GET api/tareas/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult> ObtenerTareaPorId(int id)
         {
@@ -75,7 +73,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(tarea);
         }
 
-        // POST api/tareas
         [HttpPost]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> CrearTarea(CrearTareaDto dto)
@@ -106,7 +103,6 @@ namespace TfgHosteleria.Api.Controllers
                 new { mensaje = "Tarea creada correctamente.", tarea.Id });
         }
 
-        // PUT api/tareas/{id}
         [HttpPut("{id}")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ActualizarTarea(int id, ActualizarTareaDto dto)
@@ -141,7 +137,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(new { mensaje = "Tarea actualizada correctamente." });
         }
 
-        // DELETE api/tareas/{id}
         [HttpDelete("{id}")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> EliminarTarea(int id)

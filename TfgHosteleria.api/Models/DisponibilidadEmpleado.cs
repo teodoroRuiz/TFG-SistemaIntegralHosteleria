@@ -9,7 +9,6 @@ namespace TfgHosteleria.Api.Models
         public int EmpleadoId { get; set; }
         public Empleado? Empleado { get; set; }
 
-        // 0 = Lunes, 1 = Martes ... 6 = Domingo
         public int DiaSemana { get; set; }
 
         public TimeSpan HoraInicio { get; set; }

@@ -30,7 +30,6 @@ namespace TfgHosteleria.Api.Services
                     _logger.LogError(ex, "Error al generar recordatorios automáticos.");
                 }
 
-                // Espera 1 hora antes de volver a ejecutar
                 await Task.Delay(TimeSpan.FromHours(1), stoppingToken);
             }
         }
@@ -45,7 +44,6 @@ namespace TfgHosteleria.Api.Services
 
             var nuevas = new List<Notificacion>();
 
-            // Eventos que empiezan en las próximas 24 horas
             var eventosProximos = await contexto.Eventos
                 .Where(e => e.Activo
                          && e.FechaInicio >= ahora
@@ -72,7 +70,6 @@ namespace TfgHosteleria.Api.Services
                     });
             }
 
-            // Tareas con fecha límite en las próximas 24 horas
             var tareasProximas = await contexto.Tareas
                 .Where(t => t.Activo
                          && t.Estado != EstadosTarea.Completada

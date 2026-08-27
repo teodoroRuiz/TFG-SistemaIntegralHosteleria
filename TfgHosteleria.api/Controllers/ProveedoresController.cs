@@ -111,8 +111,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(new { mensaje = "Proveedor eliminado correctamente." });
         }
 
-        // CU12 — Historial de compras por proveedor
-        // GET api/proveedores/{id}/historial-compras
         [HttpGet("{id}/historial-compras")]
         public async Task<ActionResult> ObtenerHistorialCompras(int id)
         {
@@ -178,8 +176,6 @@ namespace TfgHosteleria.Api.Controllers
             });
         }
 
-        // CU13 — Añadir rating a un proveedor
-        // POST api/proveedores/{id}/ratings
         [HttpPost("{id}/ratings")]
         public async Task<ActionResult> AgregarRating(int id, CrearRatingDto dto)
         {
@@ -208,8 +204,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(new { mensaje = "Valoración registrada correctamente.", rating.Id });
         }
 
-        // CU13 — Consultar ratings de un proveedor
-        // GET api/proveedores/{id}/ratings
         [HttpGet("{id}/ratings")]
         public async Task<ActionResult> ObtenerRatings(int id)
         {

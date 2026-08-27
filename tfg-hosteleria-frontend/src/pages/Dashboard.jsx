@@ -191,7 +191,6 @@ function TareasDiarias({ tareas, onCambiarEstado, onNavigate }) {
                       : 'border-[#E7E5E4] bg-[#FAFAF7]'
                   }`}
               >
-                {/* Botón completar rápido */}
                 <button
                   onClick={() => onCambiarEstado && onCambiarEstado(t, 'completada')}
                   title="Marcar como completada"
@@ -353,7 +352,6 @@ export default function Dashboard({ user, onNavigate }) {
         </button>
       </div>
 
-      {/* KPIs principales */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
           label={`Gasto de ${mesActual}`}
@@ -389,7 +387,6 @@ export default function Dashboard({ user, onNavigate }) {
         />
       </div>
 
-      {/* Segunda fila KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         <KpiCard
           label="Próximos vencimientos"
@@ -417,7 +414,6 @@ export default function Dashboard({ user, onNavigate }) {
         />
       </div>
 
-      {/* ── TAREAS DIARIAS ── */}
       <TareasDiarias
         tareas={tareas}
         onCambiarEstado={cambiarEstadoTarea}
@@ -426,7 +422,6 @@ export default function Dashboard({ user, onNavigate }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-        {/* Top consumo */}
         <div className="bg-white rounded-2xl border border-[#E7E5E4] shadow-sm p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-[#1C1917]">Top artículos consumidos</h3>
@@ -455,7 +450,6 @@ export default function Dashboard({ user, onNavigate }) {
           )}
         </div>
 
-        {/* Top proveedores */}
         <div className="bg-white rounded-2xl border border-[#E7E5E4] shadow-sm p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-[#1C1917]">Proveedores con mayor gasto</h3>
@@ -487,7 +481,6 @@ export default function Dashboard({ user, onNavigate }) {
           )}
         </div>
 
-        {/* Alertas recientes */}
         <div className="bg-white rounded-2xl border border-[#E7E5E4] shadow-sm p-5 lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-[#1C1917]">Alertas recientes</h3>

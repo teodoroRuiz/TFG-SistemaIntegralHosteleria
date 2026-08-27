@@ -92,7 +92,6 @@ namespace TfgHosteleria.Api.Controllers
             }
             else if (tipoMovimiento == "ajuste")
             {
-                // El ajuste establece el stock al valor exacto indicado
                 articulo.StockActual = movimiento.Cantidad;
             }
 

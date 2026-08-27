@@ -25,7 +25,6 @@ namespace TfgHosteleria.Api.Controllers
             return int.TryParse(valor, out var id) ? id : null;
         }
 
-        // GET api/empleados
         [HttpGet]
         public async Task<ActionResult> ObtenerEmpleados()
         {
@@ -53,7 +52,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(empleados);
         }
 
-        // GET api/empleados/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult> ObtenerEmpleadoPorId(int id)
         {
@@ -68,7 +66,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(empleado);
         }
 
-        // POST api/empleados
         [HttpPost]
         [Authorize(Roles = Roles.Propietario)]
         public async Task<ActionResult> CrearEmpleado(CrearEmpleadoDto dto)
@@ -101,7 +98,6 @@ namespace TfgHosteleria.Api.Controllers
                 new { mensaje = "Empleado creado correctamente.", empleado.Id });
         }
 
-        // PUT api/empleados/{id}
         [HttpPut("{id}")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ActualizarEmpleado(int id, ActualizarEmpleadoDto dto)
@@ -126,7 +122,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(new { mensaje = "Empleado actualizado correctamente." });
         }
 
-        // DELETE api/empleados/{id}
         [HttpDelete("{id}")]
         [Authorize(Roles = Roles.Propietario)]
         public async Task<ActionResult> EliminarEmpleado(int id)

@@ -24,10 +24,6 @@ namespace TfgHosteleria.Api.Controllers
             return int.TryParse(valor, out var id) ? id : null;
         }
 
-        // ─────────────────────────────────────────────────────────────
-        // CU21 — Dashboard con KPIs principales
-        // GET api/estadisticas/dashboard
-        // ─────────────────────────────────────────────────────────────
         [HttpGet("dashboard")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerDashboard()
@@ -38,12 +34,10 @@ namespace TfgHosteleria.Api.Controllers
             var finMes = inicioMes.AddMonths(1).AddTicks(-1);
             var en7Dias = ahora.AddDays(7);
 
-            // Gastos del mes actual
             var gastosMes = await _contexto.Facturas
                 .Where(f => f.NegocioId == negocioId && f.Activo && f.Fecha >= inicioMes && f.Fecha <= finMes)
                 .SumAsync(f => (decimal?)f.Total) ?? 0;
 
-            // Facturas pendientes de pago
             var facturasPendientes = await _contexto.Facturas
                 .CountAsync(f => f.NegocioId == negocioId && f.Activo && f.Estado == EstadosFactura.Pendiente);
 
@@ -51,7 +45,6 @@ namespace TfgHosteleria.Api.Controllers
                 .Where(f => f.NegocioId == negocioId && f.Activo && f.Estado == EstadosFactura.Pendiente)
                 .SumAsync(f => (decimal?)f.Total) ?? 0;
 
-            // Próximos vencimientos (7 días)
             var proximosVencimientos = await _contexto.Facturas
                 .CountAsync(f => f.NegocioId == negocioId
                               && f.Activo
@@ -60,11 +53,9 @@ namespace TfgHosteleria.Api.Controllers
                               && f.FechaVencimiento <= en7Dias
                               && f.FechaVencimiento >= ahora);
 
-            // Artículos con stock bajo
             var articulosStockBajo = await _contexto.Articulos
                 .CountAsync(a => a.NegocioId == negocioId && a.Activo && a.StockActual <= a.StockMinimo);
 
-            // Artículos con mayor consumo (top 5 por salidas del mes)
             var topConsumo = await _contexto.MovimientosInventario
                 .Include(m => m.Articulo)
                 .Where(m => m.NegocioId == negocioId && m.Tipo == "salida" && m.Fecha >= inicioMes)
@@ -80,7 +71,6 @@ namespace TfgHosteleria.Api.Controllers
                 .Take(5)
                 .ToListAsync();
 
-            // Proveedor con mayor gasto del mes
             var topProveedores = await _contexto.Facturas
                 .Include(f => f.Proveedor)
                 .Where(f => f.NegocioId == negocioId && f.Activo && f.Fecha >= inicioMes && f.Proveedor != null)
@@ -96,11 +86,9 @@ namespace TfgHosteleria.Api.Controllers
                 .Take(3)
                 .ToListAsync();
 
-            // Turnos sin asignar próximos
             var turnosSinAsignar = await _contexto.Turnos
                 .CountAsync(t => t.NegocioId == negocioId && t.EmpleadoId == null && t.Fecha >= ahora.Date);
 
-            // Tareas vencidas
             var tareasVencidas = await _contexto.Tareas
                 .CountAsync(t => t.NegocioId == negocioId
                               && t.Activo
@@ -108,7 +96,6 @@ namespace TfgHosteleria.Api.Controllers
                               && t.FechaLimite.HasValue
                               && t.FechaLimite < ahora);
 
-            // Notificaciones no leídas
             var notificacionesPendientes = await _contexto.Notificaciones
                 .CountAsync(n => n.NegocioId == negocioId && !n.Leida);
 
@@ -141,10 +128,6 @@ namespace TfgHosteleria.Api.Controllers
             });
         }
 
-        // ─────────────────────────────────────────────────────────────
-        // CU22 — Informe de gastos por periodo con filtros
-        // GET api/estadisticas/gastos-por-periodo
-        // ─────────────────────────────────────────────────────────────
         [HttpGet("gastos-por-periodo")]
         [Authorize(Roles = Roles.Propietario)]
         public async Task<ActionResult> ObtenerGastosPorPeriodo(
@@ -194,10 +177,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(new { Resumen = resumen, Facturas = facturas });
         }
 
-        // ─────────────────────────────────────────────────────────────
-        // CU23 — Comparativo mes a mes
-        // GET api/estadisticas/comparativo-mensual
-        // ─────────────────────────────────────────────────────────────
         [HttpGet("comparativo-mensual")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerComparativoMensual([FromQuery] int meses = 12)
@@ -252,10 +231,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(resultado);
         }
 
-        // ─────────────────────────────────────────────────────────────
-        // CU24 — Indicador de coste por categoría
-        // GET api/estadisticas/gastos-por-categoria
-        // ─────────────────────────────────────────────────────────────
         [HttpGet("gastos-por-categoria")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerGastosPorCategoria(
@@ -304,10 +279,6 @@ namespace TfgHosteleria.Api.Controllers
             });
         }
 
-        // ─────────────────────────────────────────────────────────────
-        // CU22 — Gastos por proveedor (ranking)
-        // GET api/estadisticas/gastos-por-proveedor
-        // ─────────────────────────────────────────────────────────────
         [HttpGet("gastos-por-proveedor")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerGastosPorProveedor(
@@ -361,10 +332,6 @@ namespace TfgHosteleria.Api.Controllers
             });
         }
 
-        // ─────────────────────────────────────────────────────────────
-        // CU25 — Alertas basadas en tendencias
-        // GET api/estadisticas/alertas-tendencia
-        // ─────────────────────────────────────────────────────────────
         [HttpGet("alertas-tendencia")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerAlertasTendencia()
@@ -377,7 +344,6 @@ namespace TfgHosteleria.Api.Controllers
 
             var alertas = new List<object>();
 
-            // Comparar gasto total mes actual vs mes anterior
             var gastoMesActual = await _contexto.Facturas
                 .Where(f => f.NegocioId == negocioId && f.Activo && f.Fecha >= inicioMesActual)
                 .SumAsync(f => (decimal?)f.Total) ?? 0;
@@ -405,7 +371,6 @@ namespace TfgHosteleria.Api.Controllers
                 }
             }
 
-            // Artículos con consumo creciente (más salidas este mes que el anterior)
             var salidasMesActual = await _contexto.MovimientosInventario
                 .Include(m => m.Articulo)
                 .Where(m => m.NegocioId == negocioId && m.Tipo == "salida" && m.Fecha >= inicioMesActual)
@@ -442,7 +407,6 @@ namespace TfgHosteleria.Api.Controllers
                 }
             }
 
-            // Proveedor con incremento anómalo de gasto
             var gastoProveedorActual = await _contexto.Facturas
                 .Include(f => f.Proveedor)
                 .Where(f => f.NegocioId == negocioId && f.Activo && f.Fecha >= inicioMesActual && f.Proveedor != null)
@@ -489,10 +453,6 @@ namespace TfgHosteleria.Api.Controllers
             });
         }
 
-        // ─────────────────────────────────────────────────────────────
-        // CU06 — Consumo medio por periodo
-        // GET api/estadisticas/consumo-medio
-        // ─────────────────────────────────────────────────────────────
         [HttpGet("consumo-medio")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerConsumoMedio(
@@ -548,10 +508,6 @@ namespace TfgHosteleria.Api.Controllers
             });
         }
 
-        // ─────────────────────────────────────────────────────────────
-        // CU07 — Valoración de stock (coste medio)
-        // GET api/estadisticas/valoracion-stock
-        // ─────────────────────────────────────────────────────────────
         [HttpGet("valoracion-stock")]
         [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> ObtenerValoracionStock()

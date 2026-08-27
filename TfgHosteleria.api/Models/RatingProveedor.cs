@@ -9,7 +9,7 @@ namespace TfgHosteleria.Api.Models
         public int ProveedorId { get; set; }
         public Proveedor? Proveedor { get; set; }
 
-        public int Puntuacion { get; set; } // 1 a 5
+        public int Puntuacion { get; set; }
 
         public string? Comentario { get; set; }
 

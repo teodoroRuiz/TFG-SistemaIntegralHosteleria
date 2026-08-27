@@ -10,31 +10,25 @@ namespace TfgHosteleria.Api.Data
         {
         }
 
-        // ── Existentes ──────────────────────────────────────────
         public DbSet<User> Users => Set<User>();
         public DbSet<Articulo> Articulos => Set<Articulo>();
         public DbSet<MovimientoInventario> MovimientosInventario => Set<MovimientoInventario>();
         public DbSet<Proveedor> Proveedores => Set<Proveedor>();
         public DbSet<ArticuloProveedor> ArticulosProveedor => Set<ArticuloProveedor>();
 
-        // ── Facturas ─────────────────────────────────────────────
         public DbSet<Factura> Facturas => Set<Factura>();
         public DbSet<LineaFactura> LineasFactura => Set<LineaFactura>();
 
-        // ── Personal ─────────────────────────────────────────────
         public DbSet<Empleado> Empleados => Set<Empleado>();
         public DbSet<Turno> Turnos => Set<Turno>();
         public DbSet<DisponibilidadEmpleado> DisponibilidadesEmpleado => Set<DisponibilidadEmpleado>();
 
-        // ── Agenda ───────────────────────────────────────────────
         public DbSet<Evento> Eventos => Set<Evento>();
         public DbSet<Tarea> Tareas => Set<Tarea>();
 
-        // ── Notificaciones ───────────────────────────────────────
         public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
         public DbSet<RatingProveedor> RatingsProveedor => Set<RatingProveedor>();
 
-        // --Negocios
         public DbSet<Negocio> Negocios => Set<Negocio>();
         public DbSet<UsuarioNegocio> UsuariosNegocio => Set<UsuarioNegocio>();
 
@@ -42,7 +36,6 @@ namespace TfgHosteleria.Api.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // ── Inventario ───────────────────────────────────────
             modelBuilder.Entity<ArticuloProveedor>()
                 .HasOne(ap => ap.Articulo)
                 .WithMany(a => a.ArticulosProveedor)
@@ -55,7 +48,6 @@ namespace TfgHosteleria.Api.Data
                 .HasForeignKey(ap => ap.ProveedorId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // ── Facturas ─────────────────────────────────────────
             modelBuilder.Entity<Factura>()
                 .HasOne(f => f.Proveedor)
                 .WithMany()
@@ -74,7 +66,6 @@ namespace TfgHosteleria.Api.Data
                 .HasForeignKey(l => l.ArticuloId)
                 .OnDelete(DeleteBehavior.SetNull);
 
-            // ── Personal ─────────────────────────────────────────
             modelBuilder.Entity<Empleado>()
                 .HasOne(e => e.User)
                 .WithMany()
@@ -93,14 +84,12 @@ namespace TfgHosteleria.Api.Data
                 .HasForeignKey(d => d.EmpleadoId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // ── Agenda ───────────────────────────────────────────
             modelBuilder.Entity<Tarea>()
                 .HasOne(t => t.Empleado)
                 .WithMany()
                 .HasForeignKey(t => t.EmpleadoId)
                 .OnDelete(DeleteBehavior.SetNull);
 
-            // Decimales con precisión explícita
             modelBuilder.Entity<Factura>()
                 .Property(f => f.BaseImponible).HasPrecision(18, 2);
             modelBuilder.Entity<Factura>()
@@ -140,7 +129,6 @@ namespace TfgHosteleria.Api.Data
                 .HasIndex(un => new { un.UserId, un.NegocioId })
                 .IsUnique();
 
-            // ── Multi-negocio: FK de NegocioId en las entidades de datos ──
             modelBuilder.Entity<Articulo>()
                 .HasOne<Negocio>().WithMany().HasForeignKey(a => a.NegocioId).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<MovimientoInventario>()

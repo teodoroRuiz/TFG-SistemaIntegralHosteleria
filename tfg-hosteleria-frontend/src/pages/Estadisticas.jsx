@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { estadisticasService } from '../services/api'
 
-// ── Gráfica de barras simple sin librerías externas ──────────────
 function BarChart({ datos, labelKey, valueKey, color = '#C2714F', formato = (v) => `${v} €` }) {
   if (!datos || datos.length === 0) return <p className="text-sm text-[#A8A29E]">Sin datos.</p>
   const max = Math.max(...datos.map(d => d[valueKey] || 0)) || 1
@@ -31,7 +30,6 @@ function BarChart({ datos, labelKey, valueKey, color = '#C2714F', formato = (v) 
   )
 }
 
-// ── Gráfica de línea simple ──────────────────────────────────────
 function LineChart({ datos, labelKey, valueKey, color = '#C2714F' }) {
   const svgRef = useRef(null)
   if (!datos || datos.length === 0) return <p className="text-sm text-[#A8A29E]">Sin datos.</p>
@@ -70,7 +68,6 @@ function LineChart({ datos, labelKey, valueKey, color = '#C2714F' }) {
   )
 }
 
-// ── Gráfica de dona simple ───────────────────────────────────────
 function DonutChart({ datos, labelKey, valueKey }) {
   if (!datos || datos.length === 0) return <p className="text-sm text-[#A8A29E]">Sin datos.</p>
 
@@ -123,7 +120,6 @@ function DonutChart({ datos, labelKey, valueKey }) {
   )
 }
 
-// ── Componente principal ─────────────────────────────────────────
 export default function Estadisticas() {
   const [tab, setTab] = useState('gastos')
   const [loading, setLoading] = useState(true)
@@ -260,7 +256,6 @@ export default function Estadisticas() {
         </div>
       </div>
 
-      {/* Tabs */}
       <div className="flex gap-1 bg-[#F5F5F4] p-1 rounded-xl w-fit flex-wrap">
         {TABS.map(t => (
           <button
@@ -274,10 +269,8 @@ export default function Estadisticas() {
         ))}
       </div>
 
-      {/* ── TAB GASTOS ── */}
       {tab === 'gastos' && (
         <div className="space-y-5">
-          {/* KPIs resumen */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {comparativoNormalizado.slice(-1).map((m, i) => (
               <div key={i} className="bg-white rounded-2xl border border-[#E7E5E4] p-6 lg:col-span-2" style={{ borderLeft: '4px solid #C2714F' }}>
@@ -297,7 +290,6 @@ export default function Estadisticas() {
             </div>
           </div>
 
-          {/* Gráfica de línea */}
           <div className="bg-white rounded-2xl border border-[#E7E5E4] p-5">
             <h3 className="text-sm font-medium text-[#1C1917] mb-4">Evolución del gasto mensual</h3>
             <LineChart
@@ -307,7 +299,6 @@ export default function Estadisticas() {
             />
           </div>
 
-          {/* Tabla comparativa */}
           <div className="bg-white rounded-2xl border border-[#E7E5E4] overflow-hidden">
             <table className="w-full text-sm">
               <thead>
@@ -339,7 +330,6 @@ export default function Estadisticas() {
         </div>
       )}
 
-      {/* ── TAB CATEGORÍAS ── */}
       {tab === 'categorias' && (
         <div className="space-y-5">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -395,7 +385,6 @@ export default function Estadisticas() {
         </div>
       )}
 
-      {/* ── TAB PROVEEDORES ── */}
       {tab === 'proveedores' && (
         <div className="space-y-5">
           <div className="bg-white rounded-2xl border border-[#E7E5E4] p-5">
@@ -443,10 +432,8 @@ export default function Estadisticas() {
         </div>
       )}
 
-      {/* ── TAB INVENTARIO ── */}
       {tab === 'inventario' && (
         <div className="space-y-5">
-          {/* Valoración */}
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="bg-white rounded-2xl border border-[#E7E5E4] p-6" style={{ borderLeft: '4px solid #C2714F' }}>
               <p className="text-sm text-[#78716C] mb-1">Valor total del stock</p>
@@ -468,7 +455,6 @@ export default function Estadisticas() {
             </div>
           </div>
 
-          {/* Top valoración */}
           <div className="bg-white rounded-2xl border border-[#E7E5E4] p-5">
             <h3 className="text-sm font-medium text-[#1C1917] mb-4">Artículos por valor de stock</h3>
             <BarChart
@@ -480,7 +466,6 @@ export default function Estadisticas() {
             />
           </div>
 
-          {/* Consumo medio */}
           <div className="bg-white rounded-2xl border border-[#E7E5E4] overflow-hidden">
             <div className="px-5 py-4 border-b border-[#E7E5E4]">
               <h3 className="text-sm font-medium text-[#1C1917]">Consumo medio por artículo</h3>
@@ -516,7 +501,6 @@ export default function Estadisticas() {
         </div>
       )}
 
-      {/* ── TAB TENDENCIAS ── */}
       {tab === 'alertas' && (
         <div className="space-y-4">
           <div className="bg-white rounded-2xl border border-[#E7E5E4] p-5">
@@ -556,7 +540,6 @@ export default function Estadisticas() {
             )}
           </div>
 
-          {/* Mini resumen comparativo */}
           <div className="bg-white rounded-2xl border border-[#E7E5E4] p-5">
             <h3 className="text-sm font-medium text-[#1C1917] mb-4">Comparativa rápida mes a mes</h3>
             {comparativoNormalizado.length < 2 ? (

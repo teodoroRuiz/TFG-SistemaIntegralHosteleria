@@ -25,7 +25,6 @@ namespace TfgHosteleria.Api.Controllers
             return int.TryParse(valor, out var id) ? id : null;
         }
 
-        // GET api/disponibilidad/empleado/{empleadoId}
         [HttpGet("empleado/{empleadoId}")]
         public async Task<ActionResult> ObtenerDisponibilidad(int empleadoId)
         {
@@ -42,7 +41,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(disponibilidad);
         }
 
-        // POST api/disponibilidad
         [HttpPost]
         public async Task<ActionResult> CrearDisponibilidad(CrearDisponibilidadDto dto)
         {
@@ -73,7 +71,6 @@ namespace TfgHosteleria.Api.Controllers
             return Ok(new { mensaje = "Disponibilidad registrada correctamente.", disponibilidad.Id });
         }
 
-        // DELETE api/disponibilidad/{id}
         [HttpDelete("{id}")]
         public async Task<ActionResult> EliminarDisponibilidad(int id)
         {

@@ -42,7 +42,6 @@ const MENU_POR_ROL = {
   Empleado:    ['agenda', 'personal', 'notificaciones'],
 }
 
-// Módulos que cada rol puede VER pero no acceder (aparecen bloqueados en el menú)
 const MENU_BLOQUEADO_POR_ROL = {
   Propietario: [],
   Encargado:   [],

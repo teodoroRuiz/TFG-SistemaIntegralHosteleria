@@ -16,7 +16,6 @@ namespace TfgHosteleria.Api.Models
 
         public bool EsRecurrente { get; set; } = false;
 
-        // "diario" | "semanal" | "mensual" | null
         public string? ReglaRecurrencia { get; set; }
 
         public bool Activo { get; set; } = true;
