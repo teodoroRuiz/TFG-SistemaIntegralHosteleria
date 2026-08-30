@@ -7,4 +7,9 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  preview: {
+    // Necesario para que "vite preview" acepte peticiones con el Host de Railway
+    // (por defecto Vite rechaza cualquier Host que no sea localhost).
+    allowedHosts: ['.railway.app'],
+  },
 })
