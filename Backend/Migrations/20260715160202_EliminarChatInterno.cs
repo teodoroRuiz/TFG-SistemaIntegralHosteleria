@@ -12,8 +12,7 @@ namespace TfgHosteleria.api.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "MensajesChat");
+            migrationBuilder.Sql("DROP TABLE IF EXISTS \"MensajesChat\";");
         }
 
         /// <inheritdoc />

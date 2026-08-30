@@ -66,7 +66,7 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasIndex("NegocioId");
 
-                    b.ToTable("Articulos");
+                    b.ToTable("Articulos", (string)null);
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.ArticuloProveedor", b =>
@@ -106,7 +106,7 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasIndex("ProveedorId");
 
-                    b.ToTable("ArticulosProveedor");
+                    b.ToTable("ArticulosProveedor", (string)null);
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.DisponibilidadEmpleado", b =>
@@ -141,7 +141,7 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasIndex("NegocioId");
 
-                    b.ToTable("DisponibilidadesEmpleado");
+                    b.ToTable("DisponibilidadesEmpleado", (string)null);
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.Empleado", b =>
@@ -190,7 +190,7 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Empleados");
+                    b.ToTable("Empleados", (string)null);
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.Evento", b =>
@@ -233,7 +233,7 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasIndex("NegocioId");
 
-                    b.ToTable("Eventos");
+                    b.ToTable("Eventos", (string)null);
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.Factura", b =>
@@ -297,7 +297,7 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasIndex("ProveedorId");
 
-                    b.ToTable("Facturas");
+                    b.ToTable("Facturas", (string)null);
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.LineaFactura", b =>
@@ -340,7 +340,7 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasIndex("NegocioId");
 
-                    b.ToTable("LineasFactura");
+                    b.ToTable("LineasFactura", (string)null);
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.MovimientoInventario", b =>
@@ -376,7 +376,7 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasIndex("NegocioId");
 
-                    b.ToTable("MovimientosInventario");
+                    b.ToTable("MovimientosInventario", (string)null);
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.Negocio", b =>
@@ -410,7 +410,7 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasIndex("PropietarioId");
 
-                    b.ToTable("Negocios");
+                    b.ToTable("Negocios", (string)null);
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.Notificacion", b =>
@@ -448,7 +448,7 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasIndex("NegocioId");
 
-                    b.ToTable("Notificaciones");
+                    b.ToTable("Notificaciones", (string)null);
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.Proveedor", b =>
@@ -491,7 +491,7 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasIndex("NegocioId");
 
-                    b.ToTable("Proveedores");
+                    b.ToTable("Proveedores", (string)null);
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.RatingProveedor", b =>
@@ -523,7 +523,7 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasIndex("ProveedorId");
 
-                    b.ToTable("RatingsProveedor");
+                    b.ToTable("RatingsProveedor", (string)null);
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.Tarea", b =>
@@ -566,7 +566,7 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasIndex("NegocioId");
 
-                    b.ToTable("Tareas");
+                    b.ToTable("Tareas", (string)null);
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.Turno", b =>
@@ -607,7 +607,7 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasIndex("NegocioId");
 
-                    b.ToTable("Turnos");
+                    b.ToTable("Turnos", (string)null);
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.User", b =>
@@ -645,7 +645,7 @@ namespace TfgHosteleria.api.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.UsuarioNegocio", b =>
@@ -672,7 +672,7 @@ namespace TfgHosteleria.api.Migrations
                     b.HasIndex("UserId", "NegocioId")
                         .IsUnique();
 
-                    b.ToTable("UsuariosNegocio");
+                    b.ToTable("UsuariosNegocio", (string)null);
                 });
 
             modelBuilder.Entity("TfgHosteleria.Api.Models.Articulo", b =>
