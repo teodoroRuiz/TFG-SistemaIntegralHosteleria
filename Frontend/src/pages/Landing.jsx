@@ -1,10 +1,10 @@
 const CARACTERISTICAS = [
   { icon: '📦', titulo: 'Inventario', texto: 'Controla stock, movimientos y alertas de reposición en tiempo real.', bg: '#FAEEDA' },
-  { icon: '🏭', titulo: 'Proveedores', texto: 'Gestiona proveedores, precios y valoraciones desde un mismo sitio.', bg: '#E6F1FB' },
-  { icon: '🧾', titulo: 'Facturas', texto: 'Registra, adjunta y exporta tus facturas sin perder ni un papel.', bg: '#EAF3DE' },
-  { icon: '👥', titulo: 'Personal', texto: 'Turnos, disponibilidad y equipo organizados de un vistazo.', bg: '#FBEAF0' },
-  { icon: '📅', titulo: 'Agenda', texto: 'Eventos y tareas del negocio, con recordatorios automáticos.', bg: '#E1F5EE' },
-  { icon: '📊', titulo: 'Estadísticas', texto: 'Gastos, consumo y tendencias para decidir con datos reales.', bg: '#EEEDFE' },
+  { icon: '🏭', titulo: 'Proveedores', texto: 'Gestiona proveedores, precios e historial desde un mismo sitio.', bg: '#E6F1FB' },
+  { icon: '🧾', titulo: 'Facturas', texto: 'Registra, adjunta y exporta tus facturas sin papeleo ni carpetas sueltas.', bg: '#EAF3DE' },
+  { icon: '👥', titulo: 'Personal', texto: 'Organiza turnos, disponibilidad y equipo de un vistazo.', bg: '#FBEAF0' },
+  { icon: '📅', titulo: 'Agenda', texto: 'Planifica eventos y tareas del negocio con recordatorios automáticos.', bg: '#E1F5EE' },
+  { icon: '📊', titulo: 'Estadísticas', texto: 'Analiza gastos, consumo y tendencias para decidir con datos reales.', bg: '#EEEDFE' },
 ]
 
 export default function Landing({ onEntrar }) {
@@ -25,9 +25,8 @@ export default function Landing({ onEntrar }) {
             El control total de tu negocio de hostelería, en un solo lugar
           </h1>
           <p className="text-[#B8ACA3] text-base mt-4">
-            Stock, proveedores, facturas, personal y agenda, centralizados en una única
-            plataforma pensada para propietarios que quieren dejar el papel atrás y tomar
-            mejores decisiones cada día.
+            Olvídate del papel: controla inventario, proveedores, facturas, personal y
+            agenda desde un único sitio, y toma decisiones con datos reales, no a ojo.
           </p>
           <button
             onClick={onEntrar}
@@ -60,8 +59,8 @@ export default function Landing({ onEntrar }) {
         </div>
       </main>
 
-      <footer className="text-center text-xs text-[#A8A29E] py-6">
-        TFG — Gestión Integral de Hostelería
+      <footer className="text-center text-xs text-[#A8A29E] py-6 px-6">
+        TFG — Sistema Integral de Gestión para Negocios de Hostelería Orientado al Propietario
       </footer>
     </div>
   )

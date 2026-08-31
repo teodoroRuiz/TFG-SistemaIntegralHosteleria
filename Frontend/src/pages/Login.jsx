@@ -108,7 +108,7 @@ export default function Login({ onLogin, onNecesitaNegocio, onIrARegistro, onVol
         )}
 
         <p className="text-center text-xs text-[#8A7D73] mt-4">
-          TFG — Gestión Integral de Hostelería
+          TFG — Sistema Integral de Gestión para Negocios de Hostelería Orientado al Propietario
         </p>
       </div>
     </div>
