@@ -39,21 +39,14 @@ namespace TfgHosteleria.Api.Controllers
                 return BadRequest(new { message = "El correo ya está registrado." });
             }
 
-            var role = dto.Role;
-
-            if (role != Roles.Propietario &&
-                role != Roles.Encargado &&
-                role != Roles.Empleado)
-            {
-                role = Roles.Empleado;
-            }
-
+            // El auto-registro público solo crea Propietarios: Encargado y Empleado
+            // se dan de alta desde Personal (crear-empleado), ya asociados a un negocio.
             var user = new User
             {
                 Name = dto.Name,
                 Email = dto.Email,
                 PasswordHash = _passwordService.HashPassword(dto.Password),
-                Role = role
+                Role = Roles.Propietario
             };
 
             _context.Users.Add(user);

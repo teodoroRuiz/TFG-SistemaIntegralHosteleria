@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { authService } from '../services/api'
 
-export default function Login({ onLogin, onNecesitaNegocio, onVolver }) {
+export default function Login({ onLogin, onNecesitaNegocio, onIrARegistro, onVolver }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -89,6 +89,13 @@ export default function Login({ onLogin, onNecesitaNegocio, onVolver }) {
               {loading ? 'Entrando...' : 'Entrar'}
             </button>
           </form>
+
+          <button
+            onClick={onIrARegistro}
+            className="w-full text-center text-sm text-[#78716C] hover:text-[#1C1917] transition-colors mt-4"
+          >
+            ¿No tienes cuenta? Crea tu negocio
+          </button>
         </div>
 
         {onVolver && (

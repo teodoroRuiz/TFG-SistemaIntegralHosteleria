@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import Layout from './components/Layout'
 import Landing from './pages/Landing'
 import Login from './pages/Login'
+import Register from './pages/Register'
 import SelectorNegocio from './pages/SelectorNegocio'
 import { negociosService } from './services/api'
 
 export default function App() {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [mostrarLogin, setMostrarLogin] = useState(false)
+  const [vista, setVista] = useState('landing') // 'landing' | 'login' | 'registro'
   const [authPendienteNegocio, setAuthPendienteNegocio] = useState(null)
   const [cambiandoNegocio, setCambiandoNegocio] = useState(false)
   const [negociosParaCambio, setNegociosParaCambio] = useState([])
@@ -26,7 +27,7 @@ export default function App() {
     localStorage.setItem('token', token)
     localStorage.setItem('user', JSON.stringify(userData))
     setAuthPendienteNegocio(null)
-    setMostrarLogin(false)
+    setVista('landing')
     setUser(userData)
   }
 
@@ -39,7 +40,7 @@ export default function App() {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     setAuthPendienteNegocio(null)
-    setMostrarLogin(false)
+    setVista('landing')
     setUser(null)
   }
 
@@ -74,16 +75,26 @@ export default function App() {
   }
 
   if (!user) {
-    if (!mostrarLogin) {
-      return <Landing onEntrar={() => setMostrarLogin(true)} />
+    if (vista === 'registro') {
+      return (
+        <Register
+          onRegistrado={handleNecesitaNegocio}
+          onIrALogin={() => setVista('login')}
+          onVolver={() => setVista('landing')}
+        />
+      )
     }
-    return (
-      <Login
-        onLogin={handleLogin}
-        onNecesitaNegocio={handleNecesitaNegocio}
-        onVolver={() => setMostrarLogin(false)}
-      />
-    )
+    if (vista === 'login') {
+      return (
+        <Login
+          onLogin={handleLogin}
+          onNecesitaNegocio={handleNecesitaNegocio}
+          onIrARegistro={() => setVista('registro')}
+          onVolver={() => setVista('landing')}
+        />
+      )
+    }
+    return <Landing onEntrar={() => setVista('login')} />
   }
 
   if (cambiandoNegocio) {
