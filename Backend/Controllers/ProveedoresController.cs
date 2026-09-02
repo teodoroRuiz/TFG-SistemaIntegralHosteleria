@@ -94,6 +94,7 @@ namespace TfgHosteleria.Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = $"{Roles.Propietario},{Roles.Encargado}")]
         public async Task<ActionResult> EliminarProveedor(int id)
         {
             var negocioId = ObtenerNegocioId();
