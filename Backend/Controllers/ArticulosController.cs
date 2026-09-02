@@ -108,6 +108,7 @@ namespace TfgHosteleria.Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = Roles.Propietario)]
         public async Task<ActionResult> EliminarArticulo(int id)
         {
             var negocioId = ObtenerNegocioId();
